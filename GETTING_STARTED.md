@@ -111,3 +111,18 @@ The Argent contract binds the research agent's signature, the merchant script, t
 | Signed fee of 1000001 sompis rejected against a 1000000-sompi cap | Node response for candidate `d93cde3656a4eae61ef7ca5431caa8d61b05f6269730716f7e5ed1da0bd5d177` ended with “script ran, but verification failed”. |
 | Permitted spend accepted with the restricted successor at output 1 | [Restricted spend](https://api-tn10.kaspa.org/transactions/a70a4336ff4ef1d573e650208cbe79b1a3994a3e8ec50adb481845bf28cafd8e) |
 | Owner recovered the remainder | [Recovery transaction](https://api-tn10.kaspa.org/transactions/e373f7e2de88c48e6486e6bc2c4fdee36b19d1215510fd29fa43aae4fd94b34f) |
+
+## Run a real Codex researcher on TN10
+
+On the funded demo machine, install the companion merchant and build the wallet as above. Put the authenticated Codex CLI on PATH (`codex login status`). This run uses two Codex model sessions and requires network access to Codex and TN10. From the KaspaTurbo checkout:
+
+```sh
+node demo/codex-tn10.ts ../KaspaConnector --run \
+  "Give a researcher 3 TKAS. Have them buy the acquisition report and tell me which campaign to keep among those with at least 40 acquisitions. Include the receipt."
+```
+
+The explicit run authorizes one report costing 0.20 TKAS plus 0.003 TKAS in fees. The manager receives a single MCP tool, `launch_researcher`. Calling it allocates 3 TKAS from a 10-TKAS mission and launches a separate Codex CLI process. Its MCP server binds only the child's session. The researcher reads the quote and invokes `purchase_report` itself. The two sessions use distinct wallet tools. Shell access is disabled in the demo's Codex configuration. The Rust signer and funding address are shared, and SQLite enforces the child allocation.
+
+The launcher checks the two session IDs, the child tool call, the HTTP 200 receipt, the parent and child debits, and the accepted TN10 output. It prints the brief and both agents' tool traces. On the same machine, repeating the command uses the same private mission and purchase ID, including after an interrupted run. Later runs return the previously bought report. The local KaspaConnector serves fictional campaign data.
+
+On November 28, 2026, the parent launched the researcher, the child paid 20,000,000 sompis plus a 300,000-sompi fee, and the parent returned Search (48 acquisitions on €576). The parent spent zero directly and the child's remaining allocation was 279,700,000 sompis. [Accepted TN10 payment](https://api-tn10.kaspa.org/transactions/5f17260453a60f9eb4429bcbc3e49ac2171e6841124928703f553c82aa4783fb)

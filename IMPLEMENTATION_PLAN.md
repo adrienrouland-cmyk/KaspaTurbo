@@ -10,6 +10,7 @@ Record the reproduction command and result for each milestone in [Getting starte
 | [x] P0 | Transaction journal and recovery | Two concurrent purchases stay within budget. After interruption and restart, the same purchase ID recovers the transaction ID and delivery without a second debit. |
 | [ ] P0 | First MCP client, approval screen and receipt | Pair a client from a real chat, authorize a mission, receive the result and stop new purchases. |
 | [ ] P0 | Repeatable demo | Reuse the report, replay a refusal and distinguish spend, fees, available balance and simulated evidence on screen. |
+| [x] P0 | Separate Codex researcher pays on TN10 | Parent calls only the launch tool. A second Codex session uses the child purchase tool, the merchant delivers the report and replay preserves one debit. [Command and evidence](GETTING_STARTED.md#run-a-real-codex-researcher-on-tn10) |
 | [x] P1 | One child mandate | Delegate 3 out of 10, spend 1.20 including fees, refuse a further child purchase of 2 and reclaim 1.80. |
 | [x] P1 | Covenant or second client, depending on the first test | Prove the restriction on the network or reproduce the same mission in a second assistant. |
 

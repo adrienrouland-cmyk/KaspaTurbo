@@ -107,3 +107,5 @@ The researcher bought the team's sample acquisition report on **TN10 for 0.20 TK
 The Argent covenant passed an independent TN10 exercise. A node rejected a correctly signed spend one sompi above the fee limit, then accepted the permitted spend and the owner's recovery. The x402 purchase uses the application-enforced child budget. [Covenant evidence and reproduction](GETTING_STARTED.md#verify-the-research-covenant)
 
 Platform signup and the consolidated spending dashboard are the product experience described above. The current entry points are the CLI, the local approval page and MCP. [Set up the wallet and run a purchase](GETTING_STARTED.md)
+
+**Live TN10 demo with two Codex agents.** A Codex manager launches a separate researcher with 3 TKAS. The researcher buys the marketing report through its own MCP session and returns the figures and receipt to the manager. [Run the prompt and verify the payment](GETTING_STARTED.md#run-a-real-codex-researcher-on-tn10)
