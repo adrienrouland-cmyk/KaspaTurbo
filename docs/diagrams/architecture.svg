@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="460" viewBox="0 0 420 460" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture cible de KaspaTurbo</title>
+  <desc id="desc">Dans l’application locale, l’interface humaine autorise le mandat auprès du wallet Rust. Codex ou Claude passe par MCP pour consulter le wallet et acheter via le client x402. Le client demande une signature au wallet. Le wallet vérifie le règlement avec un nœud Kaspa. Le client x402 échange le devis, la preuve et le résultat avec le marchand.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #182c37; }
+    .label { font-size: 19px; font-weight: 650; }
+    .detail { font-size: 16px; }
+    .zone { font-size: 17px; font-weight: 650; text-anchor: start; }
+    .card { fill: #fff; stroke: #9eafb5; }
+    .wire { fill: none; stroke: #416471; stroke-width: 2; }
+  </style>
+  <rect width="420" height="460" rx="12" fill="#f4f8f8"/>
+  <text class="zone" x="15" y="29">Sur la machine de l’utilisateur</text>
+  <g>
+    <rect class="card" x="14" y="44" width="162" height="68" rx="9"/>
+    <text text-anchor="middle" class="label" x="95" y="72">Interface wallet</text>
+    <text text-anchor="middle" class="detail" x="95" y="96">Accord humain</text>
+    <rect class="card" x="244" y="44" width="162" height="68" rx="9"/>
+    <text text-anchor="middle" class="label" x="325" y="72">Agent de code</text>
+    <text text-anchor="middle" class="detail" x="325" y="96">Codex / Claude</text>
+    <path class="wire" d="M325 113v27"/>
+    <rect class="card" x="244" y="143" width="162" height="45" rx="9"/>
+    <text text-anchor="middle" class="label" x="325" y="172">Adaptateur MCP</text>
+    <path class="wire" d="M95 113v96"/>
+    <path class="wire" d="M244 165h-98v44"/>
+    <path class="wire" d="M325 189v20"/>
+  </g>
+  <g>
+    <rect x="14" y="212" width="162" height="93" rx="9" fill="#e4f3ed" stroke="#467c68"/>
+    <text text-anchor="middle" class="label" x="95" y="240">Wallet Rust</text>
+    <text text-anchor="middle" class="detail" x="95" y="264">Budget et clés</text>
+    <text text-anchor="middle" class="detail" x="95" y="287">Signature</text>
+    <rect class="card" x="244" y="212" width="162" height="93" rx="9"/>
+    <text text-anchor="middle" class="label" x="325" y="240">Client x402</text>
+    <text text-anchor="middle" class="detail" x="325" y="264">Devis et preuve</text>
+    <text text-anchor="middle" class="detail" x="325" y="287">Livraison</text>
+    <path class="wire" d="M182 257h56"/>
+  </g>
+  <path d="M14 324h392" stroke="#8b9ba3" stroke-dasharray="4 4"/>
+  <text class="zone" x="145" y="350">Services externes</text>
+  <path class="wire" d="M95 309v65"/>
+  <path class="wire" d="M325 309v65"/>
+  <rect class="card" x="14" y="378" width="162" height="66" rx="9"/>
+  <text text-anchor="middle" class="label" x="95" y="406">Nœud Kaspa</text>
+  <text text-anchor="middle" class="detail" x="95" y="431">Règlement</text>
+  <rect class="card" x="244" y="378" width="162" height="66" rx="9"/>
+  <text text-anchor="middle" class="label" x="325" y="406">Marchand x402</text>
+  <text text-anchor="middle" class="detail" x="325" y="431">Résultat de l’appel</text>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(325 141)" fill="#416471"/>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(95 210)" fill="#416471"/>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(146 210)" fill="#416471"/>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(325 210)" fill="#416471"/>
+  <polygon points="0,0 -8,-5 -8,5" transform="translate(239 257)" fill="#416471"/>
+  <polygon points="0,0 8,-5 8,5" transform="translate(181 257)" fill="#416471"/>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(95 375)" fill="#416471"/>
+  <polygon points="0,0 -5,-8 5,-8" transform="translate(325 375)" fill="#416471"/>
+  <polygon points="0,0 -5,8 5,8" transform="translate(95 308)" fill="#416471"/>
+  <polygon points="0,0 -5,8 5,8" transform="translate(325 308)" fill="#416471"/>
+</svg>

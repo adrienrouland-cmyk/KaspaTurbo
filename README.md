@@ -8,22 +8,7 @@ Un wallet KAS pour les agents de code. Une personne autorise un budget pour une 
 
 > « Cherche la dernière annonce officielle de ce concurrent. Dis-moi quelle phrase de notre campagne devrait changer. Tu as 10 KAS au total, dont 3 au maximum pour la recherche. »
 
-```mermaid
-flowchart TD
-    F["Depuis le front : remplir nom et réseau"] --> P["Vue privée : confirmer, protéger le wallet et sauvegarder la phrase"]
-    C["Depuis Codex ou Claude : demander la création via MCP"] --> P
-    P --> W["Recevoir des KAS sur le réseau choisi et associer le client"]
-    W --> M["Dans le chat : donner la mission et son budget"]
-    M --> A["Dans le wallet : valider une fois le réseau, le plafond et le marchand"]
-    A --> D["Le coordinateur confie la recherche à un enfant si nécessaire"]
-    D --> Q{"Achat utile et devis dans les limites ?"}
-    Q -->|Oui| B["Réserver prix et frais, signer puis vérifier le règlement"]
-    B --> R["Recevoir la donnée et conserver la source et le reçu"]
-    Q -->|Non| N["Utiliser les sources disponibles ou solliciter une extension"]
-    N --> T["Dans le chat : livrer le brief et signaler ses limites"]
-    R --> T
-    T --> H["Dans le wallet : consulter le coût réel et le solde disponible"]
-```
+![Parcours d’une mission : connecter le wallet, autoriser le budget, examiner le devis et suivre le résultat.](docs/diagrams/parcours.svg)
 
 **Une connexion par client, une autorisation par mission.** Pour démarrer dans le chat, l’utilisateur enregistre une fois l’adaptateur MCP local. L’assistant peut alors demander une création même si aucun wallet n’existe. Il reçoit un lien vers la fiche privée préremplie, puis l’adresse publique lorsque l’humain a confirmé. La session propriétaire protège le mot de passe et la sauvegarde. Depuis le front, l’utilisateur peut associer son assistant après la création.
 
@@ -31,28 +16,7 @@ flowchart TD
 
 ## Architecture cible
 
-```mermaid
-flowchart TB
-    subgraph local["Sur la machine de l’utilisateur"]
-        UI["Front du wallet · TypeScript / React"]
-        AI["Codex ou Claude Code · coordinateur et chercheur"]
-        MCP["Adaptateur MCP · TypeScript / Node.js"]
-        K["Service wallet · Rust"]
-        X["Client x402 · TypeScript / Node.js"]
-        DB[("SQLite · mandats, réservations et reçus")]
-        KEY[("Wallet chiffré · clés Kaspa")]
-        AI <-->|"MCP sur stdio"| MCP
-        UI <-->|"API locale · session propriétaire"| K
-        MCP <-->|"API locale · identité de l’agent"| K
-        MCP <-->|"devis et achat"| X
-        X <-->|"autorisation et preuve signée"| K
-        K --- DB
-        K --- KEY
-    end
-    K <-->|"RPC · UTXO, frais et acceptation"| L1["Nœud Kaspa · réseau du mandat"]
-    X <-->|"HTTP 402 · devis, preuve, résultat"| G["Routeur Kaspa·402"]
-    G <-->|"appel Search réglé sur Base"| S["Parallel · liens et extraits"]
-```
+![Architecture cible : le wallet Rust contrôle et signe les dépenses. Le client x402 échange avec le marchand.](docs/diagrams/architecture.svg)
 
 **Au moment de payer.** Le client x402 lit le devis et le soumet au service Rust avec l’identité de session et un identifiant d’achat stable. Rust vérifie le mandat, la route, le réseau, le bénéficiaire et le débit final. Il réserve le budget et les UTXO avant de signer. Le client x402 présente la preuve au marchand selon le profil `exact`. Rust rapproche la transaction avec le nœud ; le client x402 signale séparément la réception du résultat. Si le réseau coupe, la réservation reste liée à la tentative jusqu’au rapprochement. [SDK x402 exact](https://kaspa-x402.org/docs/integration/)
 
