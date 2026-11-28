@@ -1,0 +1,369 @@
+@import "tailwindcss";
+
+/* Turbo Finance tokens. Source of truth: ../brand (DA page). Dark-first, single theme. */
+:root {
+  color-scheme: dark;
+  --noir: #0b0b0c;      /* page ground */
+  --carbone: #161719;   /* surfaces */
+  --graphite: #2a2c30;  /* lines, borders */
+  --acier: #8b9099;     /* metallic grey, secondary text */
+  --alu: #d4d6da;       /* light grey, button fill */
+  --craie: #f3f2ee;     /* off-white, main text */
+  --turbo: #ff6a13;     /* single accent */
+}
+
+@theme inline {
+  --color-noir: var(--noir);
+  --color-carbone: var(--carbone);
+  --color-graphite: var(--graphite);
+  --color-acier: var(--acier);
+  --color-alu: var(--alu);
+  --color-craie: var(--craie);
+  --color-turbo: var(--turbo);
+  --font-sans: var(--font-display), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-data), ui-monospace, Menlo, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--noir);
+  color: var(--craie);
+  font-family: var(--font-display), "Helvetica Neue", Arial, sans-serif;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--craie);
+}
+.lockup-word {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.lockup-soft {
+  color: var(--acier);
+}
+
+/* "Open app": thin orange outline, light grey fill, black text */
+.btn-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding-inline: 16px;
+  border: 1px solid var(--turbo);
+  border-radius: 8px;
+  background: var(--alu);
+  color: var(--noir);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.btn-open:hover {
+  background: var(--craie);
+}
+.btn-open:active {
+  transform: translateY(1px);
+}
+.btn-open:focus-visible {
+  outline: 2px solid var(--turbo);
+  outline-offset: 3px;
+}
+
+/* metallic headline fill */
+.metal {
+  background: linear-gradient(180deg, #e9ebee 0%, #a3a8b0 55%, #6f747c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.12s;
+  }
+  .rise-3 {
+    animation-delay: 0.24s;
+  }
+  .bg-drift {
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+}
+/* ───────────── App (light "liquid glass") ───────────── */
+.app-root {
+  color-scheme: light;
+  color: var(--noir);
+  background: #e7e6e2;
+}
+.app-root .lockup {
+  color: var(--noir);
+}
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 12% 8%, #f6f5f1 0%, transparent 70%),
+    radial-gradient(45% 40% at 88% 92%, rgba(255, 106, 19, 0.14) 0%, transparent 70%),
+    radial-gradient(70% 60% at 70% 30%, #cfd1d5 0%, transparent 75%),
+    linear-gradient(160deg, #eeede9 0%, #dcdde0 100%);
+}
+/* the landing's dithered coins, inverted to graphite on chalk, so the glass has texture to refract */
+.app-backdrop::after {
+  content: "";
+  position: absolute;
+  right: -6%;
+  top: -4%;
+  width: 62%;
+  height: 112%;
+  background: url(/bg-coins.webp) center / cover no-repeat;
+  filter: invert(1) grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+  mask-image: linear-gradient(to right, transparent, black 45%);
+}
+
+.glass-frame {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.22));
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 30px 80px -30px rgba(11, 11, 12, 0.35),
+    0 0 0 1px rgba(11, 11, 12, 0.04);
+}
+.glass {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 1px 2px rgba(11, 11, 12, 0.04),
+    0 14px 36px -18px rgba(11, 11, 12, 0.22);
+}
+.glass-soft {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--noir);
+  transition: background-color 0.15s ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #4a4d53;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--noir);
+}
+.nav-item[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--noir);
+  font-weight: 500;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 6px 16px -10px rgba(11, 11, 12, 0.35);
+}
+.nav-item[aria-disabled="true"] {
+  color: #9a9ea5;
+  pointer-events: none;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.kicker {
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7c8088;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form controls (light app) */
+.field {
+  width: 100%;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(11, 11, 12, 0.09);
+  font-size: 14px;
+  color: var(--noir);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+textarea.field {
+  height: auto;
+  padding-block: 10px;
+  resize: vertical;
+}
+.field:focus {
+  border-color: var(--turbo);
+  box-shadow: 0 0 0 3px rgba(255, 106, 19, 0.15);
+}
+.field[aria-invalid="true"] {
+  border-color: #c2453a;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  color: #5b5f66;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  border: 1px solid rgba(11, 11, 12, 0.1);
+  background: rgba(255, 255, 255, 0.5);
+  color: #4a4d53;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--noir);
+  border-color: var(--noir);
+  color: var(--craie);
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(11, 11, 12, 0.06);
+}
+.seg button {
+  height: 32px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #5b5f66;
+}
+.seg button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--noir);
+  box-shadow: 0 1px 3px rgba(11, 11, 12, 0.12);
+}
+.btn-open:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dark "stage" for the Visualizer: noir glass with a faint dot grid, set inside the light app */
+.stage {
+  color: var(--craie);
+  border-radius: 24px;
+  background:
+    radial-gradient(70% 60% at 22% 50%, rgba(255, 106, 19, 0.07), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(243, 242, 238, 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    linear-gradient(160deg, #17181a 0%, #0b0b0c 70%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(11, 11, 12, 0.6);
+}
+.stage-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.btn-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding-inline: 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--craie);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+.btn-ghost-dark:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orb-spin {
+    animation: spin 60s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .pulse-dot {
+    animation: pulse 2s ease-in-out infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-1.5%, 2%, 0) scale(1.04);
+  }
+}
