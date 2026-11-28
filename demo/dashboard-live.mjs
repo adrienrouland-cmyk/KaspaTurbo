@@ -6,6 +6,7 @@ import { readSession } from '../src/session.ts';
 import { runWalletAgent } from '../src/codex-run.ts';
 import { Ledger } from '../src/ledger.ts';
 import { quote, REST } from '../src/quote.ts';
+import { marketingMerchant } from './merchant.ts';
 
 // The launcher's nested Codex process must also find the CLI when run from Terminal.
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
@@ -14,9 +15,27 @@ if (existsSync(bundled)) process.env.PATH = process.env.PATH + delimiter + dirna
 const api = 'http://127.0.0.1:8787';
 const route = 'http://127.0.0.1:4319/r/00a01b12d0d1aa780a';
 const merchant = 'kaspatest:qz4zltqwupf34j0se2qwfh2s8kkyax8ckdd0fwgu86dw27jc3t9pwqhm8vqjn';
+const checkout = fileURLToPath(new URL('../../connecteur', import.meta.url));
+let localMerchant;
+async function reportQuote() {
+  try {
+    return await quote(route);
+  } catch (err) {
+    if (err.cause?.code !== 'ECONNREFUSED') throw err;
+  }
+  console.log('Démarrage du marchand x402 local sur le port 4319…');
+  try {
+    localMerchant = (await marketingMerchant(checkout)).app;
+  } catch (err) {
+    if (err.code !== 'EADDRINUSE') throw err;
+  }
+  return quote(route);
+}
 const format = n => (Number(n) / 1e8).toLocaleString('fr-FR', {maximumFractionDigits: 8});
 async function json(url) {
-  const res = await fetch(url, {signal: AbortSignal.timeout(20000)});
+  const res = await fetch(url, {signal: AbortSignal.timeout(20000)}).catch(err => {
+    throw Error(url + ' · ' + (err.cause?.message ?? err.message));
+  });
   if (!res.ok) throw Error('Lecture impossible (HTTP ' + res.status + ')');
   return res.json();
 }
@@ -58,7 +77,9 @@ async function main() {
   assert.ok(wallet.balanceSompi != null, 'Solde du dashboard indisponible.');
   console.log('Account 1 : ' + format(wallet.balanceSompi) + ' TKAS | indexeur TN10 : ' + format(before) + ' TKAS\n' + link);
   if (mode === '--proof') return verify(name, wallet.address);
-  const q = await quote(route);
+  const q = await reportQuote().catch(err => {
+    throw Error('Marchand x402 (' + route + ') · ' + (err.cause?.message ?? err.message));
+  });
   assert.ok(q.payable && q.merchantMode === 'tn10' && q.payTo === merchant && q.amount === '20000000' && q.fee === '300000', 'Devis différent du rapport autorisé.');
   console.log('Rapport x402 disponible · 0,203 TKAS frais inclus');
   if (!name) return;
@@ -93,7 +114,7 @@ async function main() {
     console.log('\nCodex > ' + prompt + '\n');
     const agent = await runWalletAgent(parent ? 'manager' : 'research', [
       fileURLToPath(new URL('./research-agent.ts', import.meta.url)), parent ? 'parent' : 'child', a.sessionFile,
-      fileURLToPath(new URL('../../connecteur', import.meta.url)),
+      checkout,
     ], parent ? ['launch_researcher'] : ['wallet_status','quote','purchase_report'], prompt);
     if (!agent.calls.includes(parent ? 'launch_researcher' : 'purchase_report')) throw Error('Codex : ' + agent.message + ' · Relance le même mandat pour reprendre le même achat.');
     if(parent) {
@@ -117,4 +138,4 @@ async function main() {
     console.log('Account 1 : ' + format(before) + ' → ' + format(after) + ' TKAS\nDisponible du chercheur : ' + format(ledger.status(id).available) + ' TKAS\n' + agent.message);
   } finally { ledger.db.close(); }
 }
-main().catch(err => { console.error(err.message); process.exitCode = 1; });
+main().finally(() => localMerchant?.close()).catch(err => { console.error(err.message); process.exitCode = 1; });
