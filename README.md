@@ -24,6 +24,82 @@ The merchant returns an HTTP `402 Payment Required` response with a price and a 
 
 KaspaTurbo tracks **settlement** and **delivery** separately. If the network accepts a payment but the merchant's response is interrupted, the receipt can show *paid, awaiting delivery*. Retrying with the same purchase ID reuses the signed payment. [Architecture](ARCHITECTURE.md) · [MCP tools](API_CONTRACTS.md)
 
+## Getting started and testing
+
+Follow these steps on macOS or Linux to run a complete purchase locally. The demo creates its own encrypted wallet, grants a research agent a budget and starts a sample merchant on localhost. You can run it from a terminal before connecting an AI client.
+
+### 1. Install and build
+
+Use Git, **Node.js 24.10 or later** with npm, and **Rust 1.91 or later** with Cargo. Have a native C/C++ toolchain, CMake, the Protocol Buffers compiler (`protoc`) and the OpenSSL CLI available. Start in the directory where you want to keep the two projects.
+
+```sh
+git clone https://github.com/adrienrouland-cmyk/KaspaTurbo.git
+git clone https://github.com/adrienrouland-cmyk/KaspaConnector.git
+cd KaspaTurbo
+npm ci
+npm --prefix ../KaspaConnector ci
+cargo build --locked --manifest-path wallet/Cargo.toml
+```
+
+Run the remaining commands from the **KaspaTurbo repository root**. KaspaConnector supplies the merchant and sample report for the end-to-end demo.
+
+### 2. Run the checks
+
+```sh
+npm run typecheck
+sh wallet/tests/roundtrip.sh
+npm test
+```
+
+The wallet check creates an encrypted wallet, reopens it in a second process and checks that both processes return the same address. Expected errors for a duplicate wallet, a wrong password and a missing password file are followed by `OK: same TN10 address after restart`. The Node tests exercise budget limits, delegation, browser approval, MCP calls and purchase recovery. They need permission to listen on localhost.
+
+### 3. Run a complete example purchase
+
+```sh
+node demo/check-marketing.ts ../KaspaConnector
+```
+
+The script starts the merchant and MCP server, allocates **3 KAS** of a **10 KAS** mission to a researcher, buys the report, looks up the receipt again and returns the unused budget. Signing and merchant verification run locally against a **simulated chain**. This run needs no funded wallet or AI account.
+
+Look for `"mode": "simulation"` and `"priceSompi": "20000000"` in the JSON output. The report costs **0.20 KAS** before the fee in `feeSompi`. The qualifying campaign is **Search** (`Recherche` in the sample data), with **48 acquisitions for €576**, or **€12 per acquisition**. With the sample fee of 0.003 KAS, the final `budget.available` is `"979700000"` (9.797 KAS). All monetary fields here use integer sompis (100,000,000 per KAS).
+
+### 4. Try the same mission in an AI chat
+
+For a local Codex client, register the demo MCP server once:
+
+```sh
+codex mcp add turbo-demo -- "$(command -v node)" \
+  "$PWD/demo/marketing.ts" "$PWD/../KaspaConnector"
+codex mcp get turbo-demo
+```
+
+Start a new chat with `turbo-demo` enabled and paste this prompt:
+
+> Use turbo-demo to give a researcher named research 3 KAS from the 10 KAS mission. Buy the acquisition report once. Among campaigns with at least 40 acquisitions, which has the lowest cost per acquisition? Show the figures and the receipt, close the research mission and report the remaining budget.
+
+For another local MCP client, configure a **stdio** server with the same Node executable and the same two absolute path arguments. Each launch of this demo server creates a new disposable wallet and mission.
+
+### 5. Verify or make a public testnet payment (optional)
+
+To inspect an existing purchase without funding a wallet, open the [recorded TN10 transaction](https://api-tn10.kaspa.org/transactions/901edb1ae4c521b00d9dbc62c8421ea6d66e06a61516feede192e6feb12c642d?outputs=true). Check that `is_accepted` is `true` and that output 0 pays the merchant **20,000,000 sompis**. The merchant receipt separately records delivery of the report.
+
+For your own purchase, [create and fund a dedicated TN10 wallet](GETTING_STARTED.md#rust-tn10-wallet-without-interactive-input) and choose a compatible x402 exact merchant on TN10. Set `MERCHANT_URL` to the full resource URL, then run:
+
+```sh
+npm run wallet -- quote "$MERCHANT_URL"
+```
+
+Check `payable: true`, the recipient, price and fee. To buy from chat, follow the [browser approval and MCP setup](GETTING_STARTED.md#connect-codex-and-approve-a-marketing-mission) with that URL and your chosen cap. For a terminal-only purchase, use the [CLI approval, purchase and recovery commands](GETTING_STARTED.md#read-a-quote-and-make-a-cli-purchase). A successful live run has both an accepted TN10 transaction ID and a delivered merchant response.
+
+To use the sample merchant on macOS with your funded wallet, run the first command to inspect its quote. The second command authorizes a real **testnet** purchase for 0.20 TKAS plus the fee shown in the quote.
+
+```sh
+node demo/tn10.ts ../KaspaConnector
+node demo/tn10.ts ../KaspaConnector --buy
+```
+
+If settlement is pending, resume the saved purchase using the [TN10 recovery instructions](GETTING_STARTED.md#verified-tn10-purchase). The [research covenant guide](GETTING_STARTED.md#verify-the-research-covenant) covers a separate test of on-chain spending limits, first in the local VM and then on TN10.
+
 ## Working today
 
 The researcher bought the team's sample acquisition report on **TN10 for 0.20 TKAS plus 0.003 TKAS in fees**. The merchant delivered the report over HTTP 200. It identified Search as the qualifying campaign, with 48 acquisitions at €12 each. The MCP rehearsal uses the same Rust signer with a disposable wallet and simulated chain. [Verified payment](https://api-tn10.kaspa.org/transactions/901edb1ae4c521b00d9dbc62c8421ea6d66e06a61516feede192e6feb12c642d)
