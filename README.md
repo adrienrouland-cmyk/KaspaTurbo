@@ -6,14 +6,15 @@ Agents connect through the Model Context Protocol (MCP). The same spending rules
 
 ## User journey
 
-> “Find the competitor announcement that affects our launch. Suggest one change to our campaign and cite the source. You have 10 KAS for the mission, including up to 3 KAS for research.”
+1. **Create your KaspaTurbo account.** Sign up and open your dashboard. Start by setting up the wallet your agents will use.
+2. **Fund your wallet.** Create the wallet on your machine, save its recovery details privately and copy its receiving address. Send KAS to that address and check that the deposit appears in your balance.
+3. **Connect your AI agent.** Pair an MCP client such as Claude Code or Codex with KaspaTurbo. Open that client’s chat to give the agent its first task.
+4. **Describe the mission in chat.** For example: *“Find our competitor’s latest announcement. Suggest one change to our launch campaign and cite your source.”* The agent proposes a research mission for you to review.
+5. **Approve what the agent can spend.** Open the approval page, check the network and allowed merchant, and set a 10 KAS cap including fees. In this example, you allow up to 3 KAS for a research subagent. Approve the mission so work can begin.
+6. **Read the result in chat.** The researcher uses 1.20 KAS of its allocation to buy a report. The lead agent returns the suggested campaign change with a link to the source. The mission closes and its unused funds become available again.
+7. **Review the purchase in your dashboard.** Return to KaspaTurbo, open the completed mission and select the research agent’s purchase. Its receipt shows the merchant, the 1.19 KAS price, the 0.01 KAS network fee, the transaction ID and whether the report was delivered. The mission summary shows **1.20 KAS spent** and **8.80 KAS unused**.
 
-1. **Set up your account and wallet.** Create your KaspaTurbo account, open the dashboard and set up your local wallet. Back it up, fund its receiving address and pair your AI agent through MCP.
-2. **Authorize the mission.** Give the agent the brief in chat. Review the service, payment address, network and maximum spend in KaspaTurbo. Your approval covers the merchant price and network fees.
-3. **Let the agent do the research.** The lead can allocate 3 KAS to a researcher, leaving 7 KAS for its own work. If a paid source is useful, the researcher requests a quote. The wallet checks the full cost against the research budget before signing.
-4. **Read the result and review the spend.** The agent returns the revised campaign line with its source. Open the completed mission in the dashboard to see which agent paid which merchant, inspect the transaction and check how much budget came back.
-
-![Example mission activity from wallet setup to close. The researcher receives a 3 KAS allocation and spends 1.20 KAS including fees. Of the 10 KAS approved, 8.80 remains.](docs/diagrams/user-journey.svg)
+![User journey from account creation and wallet funding through agent pairing, mission approval and delivery, ending at the completed mission and its purchase receipt in the dashboard.](docs/diagrams/user-journey.svg)
 
 ## How a payment works
 
