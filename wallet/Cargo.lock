@@ -3015,7 +3015,14 @@ name = "kaspaturbo-wallet"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "hex",
+ "kaspa-consensus-core",
+ "kaspa-txscript",
  "kaspa-wallet-core",
+ "secp256k1",
+ "serde",
+ "serde_json",
+ "sha2",
  "tokio",
 ]
 

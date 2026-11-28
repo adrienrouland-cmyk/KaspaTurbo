@@ -1,3 +1,4 @@
+mod payment;
 use anyhow::{Context, Result, bail, ensure};
 use kaspa_wallet_core::{prelude::*, storage::local::set_default_storage_folder};
 use std::{
@@ -29,12 +30,21 @@ fn read_password(path: &Path) -> Result<Secret> {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
+    if let [operation, address] = args.as_slice() {
+        if operation == "script" {
+            println!(
+                "{}",
+                payment::script(address.to_str().context("invalid address")?)?.1
+            );
+            return Ok(());
+        }
+    }
     let [operation, directory, password_path] = args.as_slice() else {
         bail!(USAGE)
     };
     let create = match operation.to_str() {
         Some("create") => true,
-        Some("address") => false,
+        Some("address" | "sign-exact") => false,
         _ => bail!(USAGE),
     };
     let password = read_password(Path::new(password_path))?;
@@ -82,12 +92,35 @@ async fn main() -> Result<()> {
     } else {
         let descriptors = wallet
             .clone()
-            .wallet_open(password, Some(NAME.into()), true, false)
+            .wallet_open(password.clone(), Some(NAME.into()), true, false)
             .await?
             .context("wallet returned no account descriptors")?;
         let [account] = descriptors.as_slice() else {
             bail!("expected one TN10 receiving account")
         };
+        if operation == "sign-exact" {
+            let guard = wallet.guard();
+            let account = wallet
+                .get_account_by_id(&account.account_id, &guard.lock().await)
+                .await?
+                .context("missing account")?;
+            let data = account.prv_key_data(password).await?;
+            let xkey = data.payload.decrypt(None)?.get_xprv(None)?;
+            let expected = account.receive_address()?;
+            let derivation = account.as_derivation_capable()?.derivation();
+            let index = derivation.receive_address_manager().index();
+            let keys = derivation
+                .get_range_with_keys(false, index..index + 1, false, &xkey)
+                .await?;
+            let (payer, secret) = keys.first().context("missing receive key")?;
+            ensure!(payer == &expected, "unexpected signing key");
+            let key = secp256k1::Keypair::from_secret_key(secp256k1::SECP256K1, secret);
+            let intent = serde_json::from_reader(std::io::stdin().lock().take(16384))?;
+            let signed = payment::sign_payment(intent, payer, &key)?;
+            wallet.close().await?;
+            println!("{}", serde_json::to_string(&signed)?);
+            return Ok(());
+        }
         account
             .receive_address()
             .clone()

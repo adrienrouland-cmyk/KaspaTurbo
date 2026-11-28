@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Ledger } from "../src/ledger.ts";
 
-test("deux connexions partagent la réserve et l’identifiant de reprise", t => {
+test("separate connections share reservations and replay IDs", t => {
   const folder = mkdtempSync(join(tmpdir(),"kaspa-budget-"));
   const a = new Ledger(folder), b = new Ledger(folder);
   t.after(() => { a.db.close(); b.db.close(); rmSync(folder,{recursive:true}); });
@@ -14,8 +14,8 @@ test("deux connexions partagent la réserve et l’identifiant de reprise", t =>
   a.reserve(m,"first",q,"coin");
   assert.equal(b.reserve(m,"first",q,"other").coin,"coin");
   assert.throws(() => b.reserve(m,"second",q,"other"),/Budget/);
-  assert.throws(() => b.reserve(m,"first",{...q,id:"new"},"coin"),/autre devis/);
-  assert.throws(() => b.reserve(m,"third",{...q,payTo:"other"},"other"),/hors mandat/);
+  assert.throws(() => b.reserve(m,"first",{...q,id:"new"},"coin"),/different quote/);
+  assert.throws(() => b.reserve(m,"third",{...q,payTo:"other"},"other"),/outside mandate/);
   assert.equal(b.status(m).available,"3");
 });
 

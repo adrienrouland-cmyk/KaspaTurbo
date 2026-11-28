@@ -57,3 +57,14 @@ kaspatest:qruyn8hwpt3an8tkfqllz973n0r8xv6dkkrvxvjvr8sfjc4u7s0uxlql2wxjj
 The temporary-wallet test also rejected duplicate creation at the same path, a wrong password and a missing unlock file. The persistent directory had mode 0700 and both the wallet and unlock file had mode 0600. A public read of `/info/blockdag` reported `kaspa-testnet-10` with a DAA score of 635379764. Creation and address derivation ran offline. The test did not transfer funds.
 
 **Next milestone.** Observe a test deposit, then verify settlement and delivery for a TN10 purchase.
+
+## Read a quote and make a CLI purchase
+
+Use Node 24.10 or later. Run `npm ci` and build the Rust CLI above. Prices, fees and caps in CLI output are integer sompis (100,000,000 per TKAS).
+
+- `npm run wallet -- balance RECEIVING_ADDRESS` reads TN10.
+- `npm run wallet -- quote URL` returns the quote ID, recipient, price, fixed fee and SDK compatibility. With no URL it reads the public summary merchant. On November 28 the service offered 193385369 sompis but omitted the required `paymentFlow` field. The CLI shows `payable: false`.
+- For payment, use an exact standard-native merchant compatible with SDK 1.0.1, such as your TN10 KaspaConnector route. Run `npm run wallet -- approve URL MERCHANT_ADDRESS CAP_SOMPI` to approve that exact resource and recipient. Keep the mission ID private.
+- Run `npm run wallet -- purchase MISSION_ID PURCHASE_ID QUOTE_ID`. Reuse all three identifiers after a disconnect. A successful result includes the transaction ID, verified output, fee and purchased body. The wallet needs one non-coinbase P2PK output covering the price, 100000 sompis in fees and at least 25000000 sompis in change.
+- The signer uses the local encrypted wallet. Override its paths with `KASPATURBO_WALLET` and `KASPATURBO_PASSWORD_FILE`. Set `KASPATURBO_STATE` to a private directory to override the SQLite location. All missions for one wallet must use the same journal.
+- Run `node --test tests/purchase.test.ts` after building Rust. The test signs with a fresh wallet, simulates a lost response and retrieves the delivery with the original payment proof. A live TN10 settlement still requires a funded wallet.
