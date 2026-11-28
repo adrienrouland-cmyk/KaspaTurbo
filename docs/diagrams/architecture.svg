@@ -1,43 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="526" viewBox="0 0 460 526" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="title">Payment architecture</title>
-  <desc id="desc">The owner approves the spending mandate in the dashboard. Codex calls the x402 client through MCP. The x402 client asks the Rust wallet for a signed proof. The wallet checks settlement with the Kaspa node. The x402 client retrieves the result from the merchant.</desc>
-  <rect x="0" y="0" width="460" height="526" rx="14" fill="#f6f9f8" stroke="#c6d5d8"/>
-  <rect x="0" y="0" width="460" height="76" rx="13" fill="#143a40" stroke="none"/>
-  <text x="22" y="32" font-size="25" fill="#ffffff" font-weight="700" >Payment architecture</text>
-  <text x="22" y="56" font-size="17" fill="#cbe8df" font-weight="400" >From an agent request to a signed payment</text>
-  <text x="20" y="106" font-size="17" fill="#076456" font-weight="700" >Owner and agent</text>
-  <rect x="18" y="118" width="190" height="64" rx="8" fill="#ffffff" stroke="#c6d5d8"/>
-  <text x="31" y="146" font-size="19" fill="#152e39" font-weight="700" >Dashboard</text>
-  <text x="31" y="169" font-size="16" fill="#385665" font-weight="400" >Approve a mandate</text>
-  <rect x="252" y="118" width="190" height="64" rx="8" fill="#ffffff" stroke="#c6d5d8"/>
-  <text x="265" y="146" font-size="19" fill="#152e39" font-weight="700" >Codex + MCP</text>
-  <text x="265" y="169" font-size="16" fill="#385665" font-weight="400" >Request a purchase</text>
-  <line x1="112" y1="182" x2="112" y2="251" stroke="#426873" stroke-width="2" />
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(112 252) rotate(0)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="346" y1="182" x2="346" y2="251" stroke="#426873" stroke-width="2" />
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(346 252) rotate(0)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="10" y="199" width="88" height="30" rx="0" fill="#f6f9f8" stroke="none"/>
-  <text x="19" y="220" font-size="17" fill="#076456" font-weight="700" >Local</text>
-  <rect x="18" y="253" width="190" height="68" rx="8" fill="#dcefe8" stroke="#84b9a8"/>
-  <text x="31" y="281" font-size="19" fill="#076456" font-weight="700" >Rust wallet</text>
-  <text x="31" y="304" font-size="16" fill="#385665" font-weight="400" >Check limits and sign</text>
-  <rect x="252" y="253" width="190" height="68" rx="8" fill="#ffffff" stroke="#c6d5d8"/>
-  <text x="265" y="281" font-size="19" fill="#152e39" font-weight="700" >x402 client</text>
-  <text x="265" y="304" font-size="16" fill="#385665" font-weight="400" >Get quote and proof</text>
-  <line x1="211" y1="286" x2="248" y2="286" stroke="#426873" stroke-width="2" />
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(247 286) rotate(-90)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(212 286) rotate(90)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="112" y1="321" x2="112" y2="405" stroke="#426873" stroke-width="2" />
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(112 405) rotate(0)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="346" y1="321" x2="346" y2="405" stroke="#426873" stroke-width="2" />
-  <path d="M-4 -5 L0 1 L4 -5" transform="translate(346 405) rotate(0)" fill="none" stroke="#426873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="123" y="338" width="215" height="28" rx="0" fill="#f6f9f8" stroke="none"/>
-  <text x="230" y="357" font-size="17" fill="#076456" font-weight="700" text-anchor="middle">External services</text>
-  <rect x="18" y="407" width="190" height="68" rx="8" fill="#ffffff" stroke="#c6d5d8"/>
-  <text x="31" y="435" font-size="19" fill="#152e39" font-weight="700" >Kaspa node</text>
-  <text x="31" y="458" font-size="16" fill="#385665" font-weight="400" >Check settlement</text>
-  <rect x="252" y="407" width="190" height="68" rx="8" fill="#ffffff" stroke="#c6d5d8"/>
-  <text x="265" y="435" font-size="19" fill="#152e39" font-weight="700" >API merchant</text>
-  <text x="265" y="458" font-size="16" fill="#385665" font-weight="400" >Deliver the result</text>
-  <text x="230" y="505" font-size="17" fill="#385665" font-weight="400" text-anchor="middle">The receipt records settlement and delivery.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="501" viewBox="0 0 560 501" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Purchase message sequence</title>
+<desc id="desc">The AI agent requests a quote and asks to purchase. KaspaTurbo checks its spending limits and signs locally, presents proof to the merchant, checks settlement on Kaspa and returns the receipt and data.</desc>
+<rect x="0.6" y="0.6" width="558.8" height="499" rx="16" fill="#ffffff" stroke="#d3dfe0"/>
+<text x="24" y="41" fill="#162f39" font-size="26" font-weight="700" text-anchor="start">An x402 purchase</text>
+<text x="24" y="67" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">From a merchant quote to a verified receipt</text>
+<rect x="16" y="89" width="96" height="37" rx="9" fill="#edf7f4" stroke="none"/>
+<text x="64" y="113" fill="#162f39" font-size="17" font-weight="700" text-anchor="middle">AI agent</text>
+<line x1="64" y1="128" x2="64" y2="480" stroke="#a3bab6" stroke-width="1.2" stroke-dasharray="4 5"/>
+<rect x="136" y="89" width="128" height="37" rx="9" fill="#076a5d" stroke="none"/>
+<text x="200" y="113" fill="#ffffff" font-size="17" font-weight="700" text-anchor="middle">KaspaTurbo</text>
+<line x1="200" y1="128" x2="200" y2="480" stroke="#a3bab6" stroke-width="1.2" stroke-dasharray="4 5"/>
+<rect x="302" y="89" width="104" height="37" rx="9" fill="#edf7f4" stroke="none"/>
+<text x="354" y="113" fill="#162f39" font-size="17" font-weight="700" text-anchor="middle">Merchant</text>
+<line x1="354" y1="128" x2="354" y2="480" stroke="#a3bab6" stroke-width="1.2" stroke-dasharray="4 5"/>
+<rect x="460" y="89" width="80" height="37" rx="9" fill="#edf7f4" stroke="none"/>
+<text x="500" y="113" fill="#162f39" font-size="17" font-weight="700" text-anchor="middle">Kaspa</text>
+<line x1="500" y1="128" x2="500" y2="480" stroke="#a3bab6" stroke-width="1.2" stroke-dasharray="4 5"/>
+<text x="132" y="153" fill="#162f39" font-size="16" font-weight="400" text-anchor="middle">Request quote</text>
+<line x1="66" y1="162" x2="197" y2="162" stroke="#076a5d" stroke-width="1.8" />
+<path d="M191 158l7 4l-7 4" fill="none" stroke="#076a5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="185" fill="#162f39" font-size="16" font-weight="400" text-anchor="middle">Fetch resource</text>
+<line x1="202" y1="194" x2="351" y2="194" stroke="#076a5d" stroke-width="1.8" />
+<path d="M345 190l7 4l-7 4" fill="none" stroke="#076a5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="217" fill="#455e68" font-size="16" font-weight="400" text-anchor="middle">402 + price</text>
+<line x1="352" y1="226" x2="203" y2="226" stroke="#53766c" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M209 222l-7 4l7 4" fill="none" stroke="#53766c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="132" y="251" fill="#455e68" font-size="16" text-anchor="middle">Return quote</text>
+<line x1="198" y1="260" x2="67" y2="260" stroke="#53766c" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M73 256l-7 4l7 4" fill="none" stroke="#53766c" stroke-width="1.8"/>
+<text x="132" y="285" fill="#162f39" font-size="16" font-weight="400" text-anchor="middle">Buy at quote</text>
+<line x1="66" y1="294" x2="197" y2="294" stroke="#076a5d" stroke-width="1.8" />
+<path d="M191 290l7 4l-7 4" fill="none" stroke="#076a5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="119" y="311" width="211" height="31" rx="6" fill="#def0e9" stroke="none"/>
+<text x="224" y="332" fill="#076a5d" font-size="16" font-weight="700" text-anchor="middle">Check cap · sign locally</text>
+<text x="277" y="364" fill="#162f39" font-size="16" font-weight="400" text-anchor="middle">Signed proof</text>
+<line x1="202" y1="373" x2="351" y2="373" stroke="#076a5d" stroke-width="1.8" />
+<path d="M345 369l7 4l-7 4" fill="none" stroke="#076a5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="396" fill="#455e68" font-size="16" font-weight="400" text-anchor="middle">Receipt + data</text>
+<line x1="352" y1="405" x2="203" y2="405" stroke="#53766c" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M209 401l-7 4l7 4" fill="none" stroke="#53766c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="428" fill="#162f39" font-size="16" font-weight="400" text-anchor="middle">Verify settlement</text>
+<line x1="202" y1="437" x2="497" y2="437" stroke="#076a5d" stroke-width="1.8" />
+<path d="M491 433l7 4l-7 4" fill="none" stroke="#076a5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="132" y="463" fill="#455e68" font-size="16" font-weight="400" text-anchor="middle">Return result</text>
+<line x1="198" y1="472" x2="67" y2="472" stroke="#53766c" stroke-width="1.8" stroke-dasharray="5 3"/>
+<path d="M73 468l-7 4l7 4" fill="none" stroke="#53766c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

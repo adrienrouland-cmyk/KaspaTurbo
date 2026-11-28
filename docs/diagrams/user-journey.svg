@@ -1,48 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="716" viewBox="0 0 460 716" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="title">Mission lifecycle</title>
-  <desc id="desc">Seven steps across account setup, mission execution and spending review. Sign up, fund the wallet, pair Codex, authorize a mission, delegate and pay, receive the result, and inspect agent spending.</desc>
-  <rect x="0" y="0" width="460" height="716" rx="15" fill="#f6f9f8" stroke="#c6d5d8"/>
-  <rect x="0" y="0" width="460" height="76" rx="13" fill="#143a40" stroke="none"/>
-  <text x="22" y="32" font-size="25" fill="#ffffff" font-weight="700" >Mission lifecycle</text>
-  <text x="22" y="56" font-size="17" fill="#cbe8df" font-weight="400" >From account setup to a payment receipt</text>
-  <rect x="16" y="91" width="428" height="35" rx="7" fill="#deeee8" stroke="none"/>
-  <text x="29" y="115" font-size="16" fill="#076456" font-weight="700" >Account setup</text>
-  <line x1="39" y1="157" x2="39" y2="215" stroke="#99b9af" stroke-width="2" />
-<circle cx="39" cy="151" r="14" fill="#006751"/>
-  <text x="39" y="157" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-  <text x="66" y="157" font-size="21" fill="#152e39" font-weight="700" >Create your account</text>
-  <text x="66" y="180" font-size="17" fill="#385665" font-weight="400" >Sign up and open your dashboard.</text>
-  <line x1="39" y1="220" x2="39" y2="278" stroke="#99b9af" stroke-width="2" />
-<circle cx="39" cy="214" r="14" fill="#006751"/>
-  <text x="39" y="220" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-  <text x="66" y="220" font-size="21" fill="#152e39" font-weight="700" >Set up your wallet</text>
-  <text x="66" y="243" font-size="17" fill="#385665" font-weight="400" >Back up the wallet and add test KAS.</text>
-<circle cx="39" cy="277" r="14" fill="#006751"/>
-  <text x="39" y="283" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-  <text x="66" y="283" font-size="21" fill="#152e39" font-weight="700" >Connect Codex</text>
-  <text x="66" y="306" font-size="17" fill="#385665" font-weight="400" >Pair your assistant through MCP.</text>
-  <rect x="16" y="329" width="428" height="35" rx="7" fill="#deeee8" stroke="none"/>
-  <text x="29" y="353" font-size="16" fill="#076456" font-weight="700" >Mission execution</text>
-  <line x1="39" y1="395" x2="39" y2="453" stroke="#99b9af" stroke-width="2" />
-<circle cx="39" cy="389" r="14" fill="#006751"/>
-  <text x="39" y="395" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-  <text x="66" y="395" font-size="21" fill="#152e39" font-weight="700" >Give Codex a mission</text>
-  <text x="66" y="418" font-size="17" fill="#385665" font-weight="400" >Approve its budget and allowed services.</text>
-<circle cx="39" cy="452" r="14" fill="#006751"/>
-  <text x="39" y="458" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-  <text x="66" y="458" font-size="21" fill="#152e39" font-weight="700" >Delegate and buy</text>
-  <text x="66" y="481" font-size="17" fill="#385665" font-weight="400" >Set aside 3 KAS for a researcher. The</text>
-  <text x="66" y="502" font-size="17" fill="#385665" font-weight="400" >wallet checks the quote and fees.</text>
-  <rect x="16" y="523" width="428" height="35" rx="7" fill="#deeee8" stroke="none"/>
-  <text x="29" y="547" font-size="16" fill="#076456" font-weight="700" >Results and spending</text>
-  <line x1="39" y1="589" x2="39" y2="647" stroke="#99b9af" stroke-width="2" />
-<circle cx="39" cy="583" r="14" fill="#006751"/>
-  <text x="39" y="589" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-  <text x="66" y="589" font-size="21" fill="#152e39" font-weight="700" >Receive the result</text>
-  <text x="66" y="612" font-size="17" fill="#385665" font-weight="400" >Read the brief and its sources in chat.</text>
-<circle cx="39" cy="646" r="14" fill="#006751"/>
-  <text x="39" y="652" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
-  <text x="66" y="652" font-size="21" fill="#152e39" font-weight="700" >Review agent spending</text>
-  <text x="66" y="675" font-size="17" fill="#385665" font-weight="400" >Open the completed mission. Inspect</text>
-  <text x="66" y="696" font-size="17" fill="#385665" font-weight="400" >each charge, fee and transaction ID.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="570" viewBox="0 0 560 570" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Research mission activity and closing balance</title>
+<desc id="desc">Illustrative mission. From signup and pairing to approval, research, purchase and receipt. Out of 10 KAS, 1.20 KAS is spent and 8.80 KAS remains.</desc>
+<rect x="0.6" y="0.6" width="558.8" height="568.8" rx="16" fill="#ffffff" stroke="#d3dfe0"/>
+<text x="26" y="43" fill="#162f39" font-size="26" font-weight="700" text-anchor="start">Mission activity</text>
+<text x="534" y="40" fill="#455e68" font-size="17" font-weight="400" text-anchor="end">Example · KAS</text>
+<line x1="26" y1="62" x2="534" y2="62" stroke="#d3dfe0" stroke-width="1" />
+<line x1="44" y1="117" x2="44" y2="152" stroke="#d3dfe0" stroke-width="2" />
+<rect x="27" y="85" width="34" height="34" rx="10" fill="#edf7f4" stroke="none"/>
+<g transform="translate(34 92)"><path d="M2 5h18v13H2z M2 9h18 M14 14h3" fill="none" stroke="#076a5d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="77" y="99" fill="#162f39" font-size="20" font-weight="700" text-anchor="start">Account created</text>
+<text x="77" y="124" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">Wallet funded and agent connected.</text>
+<line x1="44" y1="182" x2="44" y2="217" stroke="#d3dfe0" stroke-width="2" />
+<rect x="27" y="150" width="34" height="34" rx="10" fill="#edf7f4" stroke="none"/>
+<g transform="translate(34 157)"><path d="M2 4h18v11H9l-5 4v-4H2z M6 8h10" fill="none" stroke="#076a5d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="77" y="164" fill="#162f39" font-size="20" font-weight="700" text-anchor="start">Mission approved</text>
+<text x="77" y="189" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">Owner sets a 10 KAS cap, including fees.</text>
+<line x1="44" y1="247" x2="44" y2="282" stroke="#d3dfe0" stroke-width="2" />
+<rect x="27" y="215" width="34" height="34" rx="10" fill="#edf7f4" stroke="none"/>
+<g transform="translate(34 222)"><path d="M3 3v12h7 M10 12l3 3-3 3 M3 7h10l3-3 M13 4h3v3" fill="none" stroke="#076a5d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="77" y="229" fill="#162f39" font-size="20" font-weight="700" text-anchor="start">Research delegated</text>
+<text x="77" y="254" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">3 KAS allocated to the research agent.</text>
+<line x1="44" y1="312" x2="44" y2="347" stroke="#d3dfe0" stroke-width="2" />
+<rect x="27" y="280" width="34" height="34" rx="10" fill="#edf7f4" stroke="none"/>
+<g transform="translate(34 287)"><path d="M4 2h13v17l-3-2-3 2-3-2-4 2z M7 7h7 M7 11h5" fill="none" stroke="#076a5d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="77" y="294" fill="#162f39" font-size="20" font-weight="700" text-anchor="start">Source purchased</text>
+<text x="77" y="319" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">1.19 KAS to the merchant + 0.01 KAS fee.</text>
+<rect x="27" y="345" width="34" height="34" rx="10" fill="#edf7f4" stroke="none"/>
+<g transform="translate(34 352)"><path d="M4 10l5 5L19 5" fill="none" stroke="#076a5d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="77" y="359" fill="#162f39" font-size="20" font-weight="700" text-anchor="start">Mission closed</text>
+<text x="77" y="384" fill="#455e68" font-size="17" font-weight="400" text-anchor="start">Brief delivered with the source and receipt.</text>
+<rect x="15" y="421" width="530" height="134" rx="11" fill="#143b3a" stroke="none"/>
+<text x="33" y="448" fill="#dbf3ed" font-size="17" font-weight="700" text-anchor="start">Closing balance</text>
+<line x1="283" y1="462" x2="283" y2="516" stroke="#476962" stroke-width="1" />
+<text x="33" y="485" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">1.20 KAS</text>
+<text x="33" y="508" fill="#d0e8e2" font-size="16" font-weight="400" text-anchor="start">Total spent</text>
+<text x="307" y="485" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">8.80 KAS</text>
+<text x="307" y="508" fill="#d0e8e2" font-size="16" font-weight="400" text-anchor="start">Budget remaining</text>
+<rect x="33" y="529" width="494" height="7" rx="3" fill="#73948d" stroke="none"/>
+<rect x="33" y="529" width="59" height="7" rx="3" fill="#aaf3d0" stroke="none"/>
 </svg>
