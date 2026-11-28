@@ -1,6 +1,6 @@
 # Architecture proposée
 
-Base de travail pour le MVP : TypeScript/Node, MCP local, SQLite, un signataire TN10 et le client Kaspa x402 en mode exact. La pile sera confirmée par l’essai de paiement. [SDK Kaspa x402](https://kaspa-x402.org/)
+Architecture cible du MVP : front React et adaptateur MCP/x402 en TypeScript, service wallet et signataire en Rust, journal SQLite. Argent compile le covenant expérimental en SilverScript. Le premier essai de paiement doit valider la liaison entre le client x402 et le signataire Rust. [Schéma d’ensemble](README.md#architecture-cible) · [SDK Kaspa x402](https://kaspa-x402.org/)
 
 | Composant | Responsabilité |
 |---|---|

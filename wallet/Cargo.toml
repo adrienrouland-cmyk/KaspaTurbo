@@ -1,0 +1,13 @@
+[package]
+name = "kaspaturbo-wallet"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+
+[dependencies]
+anyhow = "1"
+kaspa-wallet-core = "=2.1.0"
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[profile.dev]
+debug = 0

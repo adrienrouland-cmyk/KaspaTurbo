@@ -4,6 +4,7 @@ Les cases décrivent du travail à réaliser. À chaque étape, inscrire dans DE
 
 | Priorité | Livrable | Test d’acceptation |
 |---|---|---|
+| [x] P0 | Création et réouverture du wallet TN10 sans stdin | Même adresse dans deux processus distincts. [Preuve et commandes](DEMARRAGE.md#wallet-rust-tn10-sans-saisie-interactive) |
 | [ ] P0 | Achat TN10 en ligne de commande auprès d’un service x402 exact | Un devis du bon réseau, un TXID accepté, une sortie au bon destinataire et le contenu livré pour la même commande |
 | [ ] P0 | Wallet local et mandat humain à budget borné | Un achat frais inclus passe sous le plafond. Le même devis est refusé avec un budget inférieur. Le refus précède la signature |
 | [ ] P0 | Journal transactionnel et reprise | Deux achats concurrents ne dépassent pas le budget. Après interruption et redémarrage, le même identifiant retrouve le TXID et la livraison sans deuxième débit |

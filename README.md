@@ -2,7 +2,7 @@
 
 Un wallet KAS pour les agents de code. Une personne autorise un budget pour une mission. Son assistant peut acheter une ressource x402 dans ces limites, puis rendre le résultat avec le prix, les frais réseau et la preuve du règlement.
 
-**État du dépôt** — cadrage initial du hackathon. Le premier jalon est un achat de bout en bout sur Kaspa Testnet-10 (TN10). Le wallet, le serveur MCP et l’interface restent à implémenter. La commande de lecture réseau est disponible dès maintenant dans [DEMARRAGE.md](DEMARRAGE.md).
+**Disponible aujourd’hui.** La CLI Rust crée un wallet chiffré sur Kaspa Testnet-10 (TN10) et le rouvre pour afficher son adresse de réception. Les commandes `create` et `address` fonctionnent sans saisie interactive. Le prochain jalon est un achat x402 de bout en bout sur TN10. Le serveur MCP et l’interface figurent dans le parcours cible ci-dessous. [Compiler et tester le wallet](DEMARRAGE.md#wallet-rust-tn10-sans-saisie-interactive)
 
 ## Parcours utilisateur
 
