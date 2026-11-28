@@ -111,3 +111,17 @@ The Argent contract binds the research agent's signature, the merchant script, t
 | Signed fee of 1000001 sompis rejected against a 1000000-sompi cap | Node response for candidate `d93cde3656a4eae61ef7ca5431caa8d61b05f6269730716f7e5ed1da0bd5d177` ended with “script ran, but verification failed”. |
 | Permitted spend accepted with the restricted successor at output 1 | [Restricted spend](https://api-tn10.kaspa.org/transactions/a70a4336ff4ef1d573e650208cbe79b1a3994a3e8ec50adb481845bf28cafd8e) |
 | Owner recovered the remainder | [Recovery transaction](https://api-tn10.kaspa.org/transactions/e373f7e2de88c48e6486e6bc2c4fdee36b19d1215510fd29fa43aae4fd94b34f) |
+
+## Run the owner dashboard
+
+The Next.js dashboard lives in `frontend/` and needs Node 20 or later. Without `NEXT_PUBLIC_TURBO_API` it runs in demo mode with fictional data stored in the browser.
+
+```sh
+npm run api                                   # 127.0.0.1:8787, uses the wallet and journal above
+cd frontend && npm ci
+NEXT_PUBLIC_TURBO_API=http://127.0.0.1:8787 npm run dev -- --port 3100
+```
+
+Open `http://localhost:3100/app`. The dashboard creates the master wallet, then **Launch & deploy** approves a mission from an x402 URL and a KAS budget, delegates sub-agent budgets and pauses agents. Each deployed agent gets a private session file; register it with `src/mcp.ts` to let an MCP client spend under that mandate. The Dashboard charts, the Visualizer and the bill tiles still show demo data.
+
+**Recorded on November 28, 2026, on macOS arm64 with Node 26.8.1.** `node --test tests/api.test.ts` passed five tests with a fake wallet and quote: wallet 404 then creation, a deploy that binds a 0600 session file, a 3-of-10 delegation and a refused over-allocation, refusal of a budget below price plus fee and of an SDK-incompatible quote, pause blocking a reservation until resume, and rejection of a foreign origin. In the browser, the dashboard on port 3200 read `GET /wallets/master` (404) and `GET /agents` (200) through the CORS preflight. `POST /wallets/master` returned 503 because this machine could not build the Rust wallet: Rust 1.90 was installed and the update to 1.91 failed for lack of disk space. A live mission deploy against a merchant was not exercised.
