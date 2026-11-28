@@ -73,6 +73,7 @@ export async function purchase(mission:string,id:string,quoteId:string,chain=tn1
     let order = ledger.order(mission,id);
     if (!order) {
       const offer = await quote(m.url);
+      if (chain === tn10 && offer.merchantMode === "simulation") throw Error("Simulation merchant cannot use the live wallet.");
       if (!offer.payable || offer.id !== quoteId || offer.payTo !== m.payTo) throw Error("Quote changed or incompatible.");
       if (m.closed || BigInt(m.available) < BigInt(offer.amount)+FEE) throw Error("Budget insufficient or mission closed.");
       const address = native(["address",...walletArgs()]);
@@ -98,8 +99,10 @@ export async function purchase(mission:string,id:string,quoteId:string,chain=tn1
     if (!order.proof || !order.txid) throw Error("Payment proof requires reconciliation.");
     // A merchant may have broadcast even when presentation times out.
     let delivery: {body:string; type:string}|undefined;
+    let httpStatus: number | undefined;
     try {
       const response = await fetch(m.url,{headers:{"payment-signature":order.proof},redirect:"error",signal:AbortSignal.timeout(30000)});
+      httpStatus = response.status;
       const raw = response.headers.get("payment-response");
       const receipt = raw && decodePaymentResponseHeader(raw);
       if (response.ok && receipt && receipt.success && receipt.network === NETWORK &&
@@ -111,7 +114,7 @@ export async function purchase(mission:string,id:string,quoteId:string,chain=tn1
     if (tx?.transaction_id !== order.txid || tx?.is_accepted !== true || output?.script_public_key_address !== m.payTo ||
         String(output?.amount) !== String(order.amount)) throw Error("Settlement pending. Retry the same purchase "+id+".");
     const result = {network:NETWORK,id,txid:order.txid,output:0,price:String(order.amount),fee:String(order.fee),
-      status:delivery ? "delivered":"paid-awaiting-delivery",delivery};
+      httpStatus,status:delivery ? "delivered":"paid-awaiting-delivery",delivery};
     ledger.db.prepare("UPDATE orders SET paid=1,result=COALESCE(result,?) WHERE mission=? AND id=?")
       .run(delivery ? JSON.stringify(result):null,mission,id);
     return result;

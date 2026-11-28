@@ -35,8 +35,9 @@ export async function quote(raw: string) {
   if (offer.resource?.url !== url || !accepted || !/^kaspatest:[a-z0-9]+$/.test(accepted.payTo)
       || !/^[1-9][0-9]{0,15}$/.test(accepted.amount))
     throw Error("Incompatible resource or TN10 offer.");
+  const merchantMode = response.headers.get("x-connecteur-mode");
   const id = createHash("sha256").update(header).digest("hex");
-  return { id, url, payTo: accepted.payTo, amount: accepted.amount, fee: String(FEE), network: NETWORK, payable, header };
+  return { id, url, payTo: accepted.payTo, amount: accepted.amount, fee: String(FEE), network: NETWORK, payable, merchantMode, header };
 }
 
 export async function balance(address: string) {

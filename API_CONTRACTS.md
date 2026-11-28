@@ -1,22 +1,14 @@
-# Proposed MCP contracts
+# MCP tools
 
-The wallet derives the client and mandate from the authenticated session. Approval in the owner's view binds that session to a budget, TN10 and the permitted merchants.
+The owner binds a private file to one mission through the local approval page. The stdio adapter derives its mission from this file. Monetary fields are decimal strings in sompis. Each result includes the execution mode.
 
 | Tool | Input | Output |
 |---|---|---|
-| `wallet_status` | None | Network, cap, available, reserved, spent and mandate status |
-| `quote` | Allowed resource and request parameters | Quote ID, resource, network, recipient, price, fee ceiling and expiry |
-| `purchase` | Quote ID and stable purchase ID | Settlement status, delivery status, receipt and result reference |
-| `purchase_status` | Purchase ID | Latest reconciled status and result available to this mandate |
+| `wallet_status` | None | Available, reserved and spent amounts, approved URL and merchant, closed flag |
+| `quote` | None | Quote ID, exact URL, TN10 recipient, price, fee and SDK compatibility |
+| `purchase` | `quoteId`, `purchaseId` | Transaction ID, output index, price, fee, delivery state and purchased body |
+| `purchase_status` | `purchaseId` | Stored receipt, unknown purchase, reserved purchase or paid purchase awaiting delivery |
 
-Example purchase request after receiving a quote:
+Use the SHA-256 quote ID returned by the tool. A changed quote needs a new purchase ID. After a timeout, repeat the original purchase ID and quote ID. The journal keeps the original signed artifact until settlement can be reconciled.
 
-```json
-{"quoteId":"q-demo-1","purchaseId":"mission-1-summary-1"}
-```
-
-A merchant price of 200,000,000 sompis plus a fee of 100,000 sompis gives a debit of 200,100,000 sompis. Encode each monetary JSON field as a string. At signing time the wallet verifies the actual price, fee ceiling and recipient.
-
-**Retries.** Repeating a request in the same session with the same ID returns the existing attempt. Reusing that ID with a different request yields a conflict. Reject an expired quote, an over-budget payment or an unauthorized recipient before signing. An unknown broadcast outcome keeps the reservation open. If delivery is interrupted after settlement, report “paid, awaiting delivery.” Resume the same purchase to retrieve the result.
-
-**Delegation.** A child session receives a budget and derived permissions at creation. The parent can delegate only its available balance. The wallet validates the parent’s rights for each delegation.
+[Owner approval, CLI and MCP commands](GETTING_STARTED.md#connect-codex-and-approve-a-marketing-mission)

@@ -2,7 +2,7 @@
 
 Give your Codex agent a mission and a KAS budget. KaspaTurbo is a wallet for agents that need to buy something to finish a task. You choose the services they can use. A lead agent can delegate part of its budget to a researcher, and you can trace a charge from the researcher's API call back to the result it delivered.
 
-**Working today.** The Rust CLI creates and reopens an encrypted TN10 wallet without interactive input. Run the round-trip test to verify that two processes return the same receiving address. [Build and test the wallet](GETTING_STARTED.md#rust-tn10-wallet-without-interactive-input)
+**Working today.** Create an encrypted TN10 wallet, read a quote, approve a mission in a local browser and buy a marketing report through MCP. The reproducible rehearsal uses a simulated chain and a temporary Rust wallet. A live TN10 receipt is pending. [Run the CLI and MCP demo](GETTING_STARTED.md#connect-codex-and-approve-a-marketing-mission)
 
 ## From signup to the spending dashboard
 

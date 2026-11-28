@@ -68,3 +68,17 @@ Use Node 24.10 or later. Run `npm ci` and build the Rust CLI above. Prices, fees
 - Run `npm run wallet -- purchase MISSION_ID PURCHASE_ID QUOTE_ID`. Reuse all three identifiers after a disconnect. A successful result includes the transaction ID, verified output, fee and purchased body. The wallet needs one non-coinbase P2PK output covering the price, 100000 sompis in fees and at least 25000000 sompis in change.
 - The signer uses the local encrypted wallet. Override its paths with `KASPATURBO_WALLET` and `KASPATURBO_PASSWORD_FILE`. Set `KASPATURBO_STATE` to a private directory to override the SQLite location. All missions for one wallet must use the same journal.
 - Run `node --test tests/purchase.test.ts` after building Rust. The test signs with a fresh wallet, simulates a lost response and retrieves the delivery with the original payment proof. A live TN10 settlement still requires a funded wallet.
+
+## Connect Codex and approve a marketing mission
+
+Build the Rust binary and run `npm ci` here. The owner and the stdio adapter run on the same trusted machine and use the same private SQLite directory. An agent with unrestricted shell access to the owner's wallet files is outside this isolation model. Use MCP tool access for a scoped agent and separate OS permissions when hosting untrusted code.
+
+1. Choose a new private session-file path. From a terminal, run `node src/approval.ts SESSION_FILE URL LIMIT_SOMPI`. The owner opens the printed loopback link, reviews the exact URL, recipient and cap, and clicks **Approve this budget**. A one-use page creates the session file with mode 0600.
+2. Register the local adapter with `codex mcp add kaspaturbo -- node "/absolute/path/KaspaTurbo/src/mcp.ts" "/absolute/path/mission.session"`. Start a chat with that server enabled. Only the owner CLI can approve a root budget.
+3. Ask: “Get the acquisition report once. Among campaigns with at least 40 acquisitions, which has the lowest cost per acquisition? Cite the figures, fee and payment receipt.” The assistant can call `wallet_status`, `quote`, `purchase` and `purchase_status`. Reuse the purchase ID to recover the result.
+
+### Rehearse the whole purchase without network funds
+
+Install the team's [KaspaConnector merchant](https://github.com/adrienrouland-cmyk/KaspaConnector) in a separate checkout and run `npm ci` there. From KaspaTurbo run `node demo/check-marketing.ts /absolute/path/KaspaConnector`. For the same rehearsal in a chat use `codex mcp add turbo-demo -- node "/absolute/path/KaspaTurbo/demo/marketing.ts" "/absolute/path/KaspaConnector"`. The demo creates a disposable encrypted wallet and an example mandate. A local simulated chain supplies its UTXOs. Signing and merchant verification use the real wallet and x402 SDK. All tool outputs carry `mode: simulation`. Restarting this demo opens a fresh disposable session.
+
+In the MCP rehearsal on November 28, the companion merchant delivered 48 acquisitions on €576 of search spend (€12 per acquisition). The signed simulated purchase cost 0.20 TKAS plus 0.001 TKAS. Reopening the receipt preserved the single debit. The loopback approval test and the independent MCP SDK client test also passed.
