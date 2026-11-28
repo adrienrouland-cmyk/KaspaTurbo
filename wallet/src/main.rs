@@ -1,3 +1,4 @@
+mod genesis;
 mod payment;
 use anyhow::{Context, Result, bail, ensure};
 use kaspa_wallet_core::{prelude::*, storage::local::set_default_storage_folder};
@@ -44,7 +45,7 @@ async fn main() -> Result<()> {
     };
     let create = match operation.to_str() {
         Some("create") => true,
-        Some("address" | "sign-exact") => false,
+        Some("address" | "sign-exact" | "sign-research-genesis") => false,
         _ => bail!(USAGE),
     };
     let password = read_password(Path::new(password_path))?;
@@ -98,7 +99,7 @@ async fn main() -> Result<()> {
         let [account] = descriptors.as_slice() else {
             bail!("expected one TN10 receiving account")
         };
-        if operation == "sign-exact" {
+        if operation == "sign-exact" || operation == "sign-research-genesis" {
             let guard = wallet.guard();
             let account = wallet
                 .get_account_by_id(&account.account_id, &guard.lock().await)
@@ -115,8 +116,12 @@ async fn main() -> Result<()> {
             let (payer, secret) = keys.first().context("missing receive key")?;
             ensure!(payer == &expected, "unexpected signing key");
             let key = secp256k1::Keypair::from_secret_key(secp256k1::SECP256K1, secret);
-            let intent = serde_json::from_reader(std::io::stdin().lock().take(16384))?;
-            let signed = payment::sign_payment(intent, payer, &key)?;
+            let input = std::io::stdin().lock().take(16384);
+            let signed = if operation == "sign-exact" {
+                payment::sign_payment(serde_json::from_reader(input)?, payer, &key)?
+            } else {
+                genesis::sign_genesis(serde_json::from_reader(input)?, payer, &key)?
+            };
             wallet.close().await?;
             println!("{}", serde_json::to_string(&signed)?);
             return Ok(());

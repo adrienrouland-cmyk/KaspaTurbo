@@ -5,15 +5,20 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 export function sompi(raw: string) {
-  if (typeof raw !== "string" || !/^[1-9][0-9]{0,14}$/.test(raw)) throw Error("Expected a positive integer in sompis.");
+  if (typeof raw !== "string" || !/^[1-9][0-9]{0,14}$/.test(raw))
+    throw Error("Expected a positive integer in sompis.");
   return Number(raw);
 }
 
 export class Ledger {
   db: DatabaseSync;
-  constructor(folder = process.env.KASPATURBO_STATE ?? join(homedir(), ".local/state/kaspaturbo")) {
+  constructor(
+    folder = process.env.KASPATURBO_STATE ??
+      join(homedir(), ".local/state/kaspaturbo"),
+  ) {
     mkdirSync(folder, { recursive: true, mode: 0o700 });
-    if (statSync(folder).mode & 0o077) throw Error("Ledger directory must be private (0700).");
+    if (statSync(folder).mode & 0o077)
+      throw Error("Ledger directory must be private (0700).");
     this.db = new DatabaseSync(join(folder, "wallet.sqlite"));
     this.db.exec(`PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;
       CREATE TABLE IF NOT EXISTS missions(
@@ -25,17 +30,27 @@ export class Ledger {
         paid INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(mission,id));
       CREATE TABLE IF NOT EXISTS delegations(
         parent TEXT REFERENCES missions(id), name TEXT, child TEXT UNIQUE REFERENCES missions(id),
-        allocation INTEGER NOT NULL, PRIMARY KEY(parent,name));`);
+        allocation INTEGER NOT NULL, PRIMARY KEY(parent,name));
+      CREATE TABLE IF NOT EXISTS conflicts(mission TEXT, id TEXT, winner TEXT NOT NULL,
+        PRIMARY KEY(mission,id), FOREIGN KEY(mission,id) REFERENCES orders(mission,id));`);
   }
   atomic<T>(action: () => T) {
     if (this.db.isTransaction) return action();
     this.db.exec("BEGIN IMMEDIATE");
-    try { const value = action(); this.db.exec("COMMIT"); return value; }
-    catch (err) { this.db.exec("ROLLBACK"); throw err; }
+    try {
+      const value = action();
+      this.db.exec("COMMIT");
+      return value;
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
   }
   approve(url: string, payTo: string, limit: string) {
     const id = randomUUID();
-    this.db.prepare("INSERT INTO missions(id,url,payTo,available) VALUES(?,?,?,?)").run(id,url,payTo,sompi(limit));
+    this.db
+      .prepare("INSERT INTO missions(id,url,payTo,available) VALUES(?,?,?,?)")
+      .run(id, url, payTo, sompi(limit));
     return id;
   }
   delegate(parent: string, name: string, limit: string) {
@@ -43,34 +58,62 @@ export class Ledger {
     const allocation = sompi(limit);
     return this.atomic(() => {
       const m = this.mission(parent);
-      if (m.parent || m.closed) throw Error("Only an open root mission can delegate.");
-      const prior = this.db.prepare("SELECT child,allocation FROM delegations WHERE parent=? AND name=?").get(parent,name);
+      if (m.parent || m.closed)
+        throw Error("Only an open root mission can delegate.");
+      const prior = this.db
+        .prepare(
+          "SELECT child,allocation FROM delegations WHERE parent=? AND name=?",
+        )
+        .get(parent, name);
       if (prior) {
-        if (prior.allocation !== allocation) throw Error("Child already has a different allocation.");
+        if (prior.allocation !== allocation)
+          throw Error("Child already has a different allocation.");
         return String(prior.child);
       }
       if (allocation > m.available) throw Error("Insufficient parent budget.");
-      const child = this.approve(m.url,m.payTo,limit);
-      this.db.prepare("UPDATE missions SET parent=? WHERE id=?").run(parent,child);
-      this.db.prepare("UPDATE missions SET available=available-? WHERE id=?").run(allocation,parent);
-      this.db.prepare("INSERT INTO delegations VALUES(?,?,?,?)").run(parent,name,child,allocation);
+      const child = this.approve(m.url, m.payTo, limit);
+      this.db
+        .prepare("UPDATE missions SET parent=? WHERE id=?")
+        .run(parent, child);
+      this.db
+        .prepare("UPDATE missions SET available=available-? WHERE id=?")
+        .run(allocation, parent);
+      this.db
+        .prepare("INSERT INTO delegations VALUES(?,?,?,?)")
+        .run(parent, name, child, allocation);
       return child;
     });
   }
   child(parent: string, name: string) {
-    const row = this.db.prepare("SELECT child FROM delegations WHERE parent=? AND name=?").get(parent,name);
+    const row = this.db
+      .prepare("SELECT child FROM delegations WHERE parent=? AND name=?")
+      .get(parent, name);
     if (!row) throw Error("Unknown child of this mission.");
     return String(row.child);
   }
   closeMission(id: string) {
     return this.atomic(() => {
-      this.db.prepare("UPDATE missions SET closed=1 WHERE id=? OR parent=?").run(id,id);
-      const children=this.db.prepare("SELECT id,parent,available FROM missions WHERE parent IS NOT NULL AND (id=? OR parent=?)").all(id,id);
+      this.db
+        .prepare("UPDATE missions SET closed=1 WHERE id=? OR parent=?")
+        .run(id, id);
+      const children = this.db
+        .prepare(
+          "SELECT id,parent,available FROM missions WHERE parent IS NOT NULL AND (id=? OR parent=?)",
+        )
+        .all(id, id);
       for (const child of children) {
-        const pending=this.db.prepare("SELECT 1 FROM orders WHERE mission=? AND paid=0").get(child.id);
+        const pending = this.db
+          .prepare(
+            "SELECT 1 FROM orders WHERE mission=? AND paid=0 AND NOT EXISTS(SELECT 1 FROM conflicts c WHERE c.mission=orders.mission AND c.id=orders.id)",
+          )
+          .get(child.id);
         if (pending) continue;
-        this.db.prepare("UPDATE missions SET available=available+? WHERE id=?").run(child.available,child.parent);
-        this.db.prepare("UPDATE missions SET available=0 WHERE id=?").run(child.id);
+        this.db
+          .prepare("UPDATE missions SET available=available+? WHERE id=?")
+          .run(child.available, child.parent);
+        this.db
+          .prepare("UPDATE missions SET available=0 WHERE id=?")
+          .run(child.id);
       }
       return this.status(id);
     });
@@ -78,41 +121,100 @@ export class Ledger {
   mission(id: string) {
     const row = this.db.prepare("SELECT * FROM missions WHERE id=?").get(id);
     if (!row) throw Error("Unknown mission.");
-    return row as {id:string; parent:string|null; url:string; payTo:string; available:number; closed:number};
+    return row as {
+      id: string;
+      parent: string | null;
+      url: string;
+      payTo: string;
+      available: number;
+      closed: number;
+    };
   }
   status(id: string) {
     const m = this.mission(id);
-    const totals = this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN paid=0 THEN amount+fee END),0) reserved,
-      COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent FROM orders WHERE mission=?`).get(id)!;
-    const children = this.db.prepare("SELECT COALESCE(SUM(available),0) AS available FROM missions WHERE parent=?").get(id)!;
-    const combined = this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent,
+    const totals = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(CASE WHEN paid=0 THEN amount+fee END),0) reserved,
+      COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent FROM orders WHERE mission=? AND NOT EXISTS(SELECT 1 FROM conflicts c WHERE c.mission=orders.mission AND c.id=orders.id)`,
+      )
+      .get(id)!;
+    const children = this.db
+      .prepare(
+        "SELECT COALESCE(SUM(available),0) AS available FROM missions WHERE parent=?",
+      )
+      .get(id)!;
+    const combined = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent,
       COALESCE(SUM(CASE WHEN paid=0 THEN amount+fee END),0) reserved FROM orders
-      WHERE mission=? OR mission IN (SELECT id FROM missions WHERE parent=?)`).get(id,id)!;
-    return { url:m.url, payTo:m.payTo, closed:!!m.closed, available:String(m.available),
-      childAvailable:String(children.available),totalSpent:String(combined.spent),totalReserved:String(combined.reserved),
-      reserved:String(totals.reserved), spent:String(totals.spent) };
+      WHERE (mission=? OR mission IN (SELECT id FROM missions WHERE parent=?)) AND NOT EXISTS(SELECT 1 FROM conflicts c WHERE c.mission=orders.mission AND c.id=orders.id)`,
+      )
+      .get(id, id)!;
+    return {
+      url: m.url,
+      payTo: m.payTo,
+      closed: !!m.closed,
+      available: String(m.available),
+      childAvailable: String(children.available),
+      totalSpent: String(combined.spent),
+      totalReserved: String(combined.reserved),
+      reserved: String(totals.reserved),
+      spent: String(totals.spent),
+    };
   }
-  order(mission:string, id:string) {
-    return this.db.prepare("SELECT * FROM orders WHERE mission=? AND id=?").get(mission,id) as
-      { id:string; quoteId:string; coin:string; amount:number; fee:number; proof:string|null; txid:string|null; result:string|null; paid:number } | undefined;
+  order(mission: string, id: string) {
+    return this.db
+      .prepare("SELECT * FROM orders WHERE mission=? AND id=?")
+      .get(mission, id) as
+      | {
+          id: string;
+          quoteId: string;
+          coin: string;
+          amount: number;
+          fee: number;
+          proof: string | null;
+          txid: string | null;
+          result: string | null;
+          paid: number;
+        }
+      | undefined;
   }
-  reserve(mission:string, id:string, offer:{id:string;url:string;payTo:string;amount:string;fee:string}, coin:string) {
+  reserve(
+    mission: string,
+    id: string,
+    offer: {
+      id: string;
+      url: string;
+      payTo: string;
+      amount: string;
+      fee: string;
+    },
+    coin: string,
+  ) {
     if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw Error("Invalid purchase ID.");
     return this.atomic(() => {
       const m = this.mission(mission);
-      if (m.url !== offer.url || m.payTo !== offer.payTo) throw Error("Merchant or resource outside mandate.");
-      const existing = this.order(mission,id);
+      if (m.url !== offer.url || m.payTo !== offer.payTo)
+        throw Error("Merchant or resource outside mandate.");
+      const existing = this.order(mission, id);
       if (existing) {
-        if (existing.quoteId !== offer.id) throw Error("Purchase ID already bound to a different quote.");
+        if (existing.quoteId !== offer.id)
+          throw Error("Purchase ID already bound to a different quote.");
         return existing;
       }
-      const amount = sompi(offer.amount), fee = sompi(offer.fee);
-      if (m.closed || m.available < amount + fee) throw Error("Budget insufficient or mission closed.");
-      this.db.prepare("UPDATE missions SET available=available-? WHERE id=?").run(amount+fee,mission);
-      this.db.prepare("INSERT INTO orders(mission,id,quoteId,amount,fee,coin) VALUES(?,?,?,?,?,?)")
-        .run(mission,id,offer.id,amount,fee,coin);
-      return this.order(mission,id)!;
+      const amount = sompi(offer.amount),
+        fee = sompi(offer.fee);
+      if (m.closed || m.available < amount + fee)
+        throw Error("Budget insufficient or mission closed.");
+      this.db
+        .prepare("UPDATE missions SET available=available-? WHERE id=?")
+        .run(amount + fee, mission);
+      this.db
+        .prepare(
+          "INSERT INTO orders(mission,id,quoteId,amount,fee,coin) VALUES(?,?,?,?,?,?)",
+        )
+        .run(mission, id, offer.id, amount, fee, coin);
+      return this.order(mission, id)!;
     });
   }
 }
-

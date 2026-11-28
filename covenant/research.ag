@@ -1,0 +1,27 @@
+state BudgetState {
+    pubkey agent;
+    pubkey owner;
+    byte[32] merchant_hash;
+    int max_fee;
+}
+
+actor Budget owns BudgetState {
+    entry purchase(sig agent_sig) emits change: Budget {
+        require(checkSig(agent_sig, agent));
+        require(tx.inputs.length == 1);
+        require(tx.outputs.length == 2);
+        require(blake2b(tx.outputs[0].scriptPubKey) == merchant_hash);
+        require(tx.outputs[0].value > 0);
+        int debit = self.value - change.value;
+        require(debit >= tx.outputs[0].value);
+        require(debit - tx.outputs[0].value <= max_fee);
+        require(change.value > 0);
+        BudgetState same = { agent: agent, owner: owner, merchant_hash: merchant_hash, max_fee: max_fee, };
+        become change <- Budget(same);
+    }
+    entry reclaim(sig owner_sig) emits none {
+        require(checkSig(owner_sig, owner));
+    }
+}
+
+app ResearchWallet { actor Budget; }

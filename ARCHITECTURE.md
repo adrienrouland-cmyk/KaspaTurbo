@@ -22,3 +22,9 @@ Save the purchase ID and recovery data before broadcasting. If the response is l
 ## Guarantees to verify
 
 The MVP targets enforcement by the local wallet. Before claiming on-chain enforcement, demonstrate an allowed transfer and a script-rejected transfer. Check that the restriction carries over to change and works with the chosen x402 purchase. [Kaspa covenant state](https://docs.kaspa.org/programmability/covenant-state)
+
+### Implemented signing boundaries
+
+The local TypeScript process owns the SQLite mission and order transactions. Its exact funding provider passes a constrained intent to the native Rust signer. Rust derives the receive key, constructs the single-input transaction, fixes the fee and directs change back to that key. TypeScript checks the final outputs and atomically persists the signed x402 artifact before disclosing it. Only a transaction observed as accepted can settle a reservation. Requests with an unknown outcome retain their reservation.
+
+Child sessions share the owner's encrypted wallet. The Argent experiment separately locks three test KAS in a contract output and enforces the merchant commitment, agent signature, successor policy and fee limit in script. [Public TN10 evidence](GETTING_STARTED.md#verify-the-research-covenant)

@@ -21,3 +21,6 @@ secrets/
 
 # Native Rust wallet
 /wallet/target/
+/covenant/target/
+*.session
+*.session.children/

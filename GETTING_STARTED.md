@@ -65,9 +65,9 @@ Use Node 24.10 or later. Run `npm ci` and build the Rust CLI above. Prices, fees
 - `npm run wallet -- balance RECEIVING_ADDRESS` reads TN10.
 - `npm run wallet -- quote URL` returns the quote ID, recipient, price, fixed fee and SDK compatibility. With no URL it reads the public summary merchant. On November 28 the service offered 193385369 sompis but omitted the required `paymentFlow` field. The CLI shows `payable: false`.
 - For payment, use an exact standard-native merchant compatible with SDK 1.0.1, such as your TN10 KaspaConnector route. Run `npm run wallet -- approve URL MERCHANT_ADDRESS CAP_SOMPI` to approve that exact resource and recipient. Keep the mission ID private.
-- Run `npm run wallet -- purchase MISSION_ID PURCHASE_ID QUOTE_ID`. Reuse all three identifiers after a disconnect. A successful result includes the transaction ID, verified output, fee and purchased body. The wallet needs one non-coinbase P2PK output covering the price, 100000 sompis in fees and at least 25000000 sompis in change.
+- Run `npm run wallet -- purchase MISSION_ID PURCHASE_ID QUOTE_ID`. Reuse all three identifiers after a disconnect. A successful result includes the transaction ID, verified output, fee and purchased body. The wallet needs one non-coinbase P2PK output covering the price, 300000 sompis in fees and at least 25000000 sompis in change.
 - The signer uses the local encrypted wallet. Override its paths with `KASPATURBO_WALLET` and `KASPATURBO_PASSWORD_FILE`. Set `KASPATURBO_STATE` to a private directory to override the SQLite location. All missions for one wallet must use the same journal.
-- Run `node --test tests/purchase.test.ts` after building Rust. The test signs with a fresh wallet, simulates a lost response and retrieves the delivery with the original payment proof. A live TN10 settlement still requires a funded wallet.
+- Run `node --test tests/purchase.test.ts` after building Rust. The test signs with a fresh wallet, simulates a lost response and retrieves the delivery with the original payment proof.
 
 ## Connect Codex and approve a marketing mission
 
@@ -81,10 +81,33 @@ Build the Rust binary and run `npm ci` here. The owner and the stdio adapter run
 
 Install the team's [KaspaConnector merchant](https://github.com/adrienrouland-cmyk/KaspaConnector) in a separate checkout and run `npm ci` there. From KaspaTurbo run `node demo/check-marketing.ts /absolute/path/KaspaConnector`. For the same rehearsal in a chat use `codex mcp add turbo-demo -- node "/absolute/path/KaspaTurbo/demo/marketing.ts" "/absolute/path/KaspaConnector"`. The demo creates a disposable encrypted wallet and an example mandate. A local simulated chain supplies its UTXOs. Signing and merchant verification use the real wallet and x402 SDK. All tool outputs carry `mode: simulation`. Restarting this demo opens a fresh disposable session.
 
-In the MCP rehearsal on November 28, the companion merchant delivered 48 acquisitions on €576 of search spend (€12 per acquisition). The signed simulated purchase cost 0.20 TKAS plus 0.001 TKAS. Reopening the receipt preserved the single debit. The loopback approval test and the independent MCP SDK client test also passed.
+In the MCP rehearsal on November 28, the companion merchant delivered 48 acquisitions on €576 of search spend (€12 per acquisition). The original simulated purchase cost 0.20 TKAS plus 0.001 TKAS. The current rehearsal uses the 0.003 TKAS fee verified on TN10. Reopening the receipt preserved the single debit. The loopback approval test and the independent MCP SDK client test also passed.
 
 ## Give a researcher a separate budget
 
 Ask Codex to delegate 300000000 sompis from a 1000000000-sompi root mandate to `research`. The parent has 700000000 left for its own purchases. For a separate assistant with child-only tools, start the same MCP server with `SESSION_FILE.children/research.session` as its only session file. Assign that configuration to the researcher. KaspaTurbo creates a spending mandate and its private session file. Starting a separate model process is the host's responsibility.
 
 The rehearsal delegates, purchases as the researcher and closes the child. The ledger test separately covers the 10 / 3 / 1.20 scenario, rejects the next 2 and returns 1.80 after reconciliation. These allocations use SQLite and share one TN10 signing wallet.
+
+## Verified TN10 purchase
+
+On November 28, 2026 a child of a 10-TKAS mission bought the team's sample acquisition report under a 3-TKAS allocation. The merchant received 20000000 sompis at output 0. The input minus both outputs was 300000 sompis. The merchant returned HTTP 200 with the fictional October campaign data. Search had 48 acquisitions for €576, the only campaign to reach the requested 40 acquisitions. The sample names and numbers come from KaspaConnector's fixture. [TN10 payment and outputs](https://api-tn10.kaspa.org/transactions/901edb1ae4c521b00d9dbc62c8421ea6d66e06a61516feede192e6feb12c642d)
+
+To reproduce against your funded TN10 wallet on macOS, run `node demo/tn10.ts /absolute/path/KaspaConnector` to inspect the route, then repeat with `--buy` to authorize one 0.203-TKAS purchase. The command persists a separate encrypted merchant wallet, the local merchant database and the purchase reference. Repeating `--buy` retrieves the same order. If the merchant has received the proof but the transaction is still unconfirmed, `--resume` resubmits the original signed artifact and requests delivery again. This recovery was needed in the live rehearsal.
+
+The first attempt used a fee of 100000 sompis. The node required at least 203600 for its 2036 compute mass. The first transaction never settled. Its input was subsequently spent by the accepted covenant genesis below. Only after checking that conflicting input on TN10 did the journal release the old reservation. The successful purchase uses 300000 sompis. Future relay conditions can change.
+
+## Verify the research covenant
+
+The Argent contract binds the research agent's signature, the merchant script, the maximum fee and the successor holding the change. The owner has a separate recovery entry. The standard-native x402 purchase uses a version-0 payment. The independent covenant exercise uses version-1 transactions.
+
+1. From the repository root, build the wallet and run `cargo run --locked --manifest-path covenant/Cargo.toml` with Rust 1.94 or later. The executable compiles the Argent source and tests an allowed spend, an unauthorized destination and an excessive fee in the local VM.
+2. For a new TN10 exercise, select a dedicated free funding outpoint in the owner's wallet. Choose a private plan-file path outside Git. Run `node demo/covenant-tn10.ts prepare PLAN TXID INDEX`. This creates a three-TKAS contract, pre-signs the normal and emergency recovery paths back to the owner and saves the plan locally.
+3. Run `node demo/covenant-tn10.ts submit PLAN` to publish the genesis, attempt the prohibited spend, publish the allowed spend and reclaim the remainder. Each accepted transaction costs 0.01 TKAS. The 0.20-TKAS demonstration output also returns to the owner's wallet. The three fees total 0.03 TKAS. Resume with the same plan after interruption. Use `node demo/covenant-tn10.ts recover PLAN` for owner recovery if the exercise stops after funding.
+
+| November 28 TN10 observation | Evidence |
+|---|---|
+| Three-TKAS budget created | [Genesis transaction](https://api-tn10.kaspa.org/transactions/4b258082f5b01879a86fb51b1b4061e6c84bac80bb5d03b4eaa40f1aa802ced3) |
+| Signed fee of 1000001 sompis rejected against a 1000000-sompi cap | Node response for candidate `d93cde3656a4eae61ef7ca5431caa8d61b05f6269730716f7e5ed1da0bd5d177` ended with “script ran, but verification failed”. |
+| Permitted spend accepted with the restricted successor at output 1 | [Restricted spend](https://api-tn10.kaspa.org/transactions/a70a4336ff4ef1d573e650208cbe79b1a3994a3e8ec50adb481845bf28cafd8e) |
+| Owner recovered the remainder | [Recovery transaction](https://api-tn10.kaspa.org/transactions/e373f7e2de88c48e6486e6bc2c4fdee36b19d1215510fd29fa43aae4fd94b34f) |

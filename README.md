@@ -26,6 +26,8 @@ KaspaTurbo tracks **settlement** and **delivery** separately. If the network acc
 
 ## Working today
 
-The local CLI and MCP server support encrypted wallets for Kaspa Testnet-10, browser-based mission approval, fee-inclusive spending caps, child budgets and x402 purchases. In the reproducible local run, a researcher bought an acquisition report for **0.20 test KAS plus a 0.001 test KAS fee**. The Rust wallet signed the transaction, the merchant verified it and the same purchase ID retrieved the receipt after a retry.
+The researcher bought the team's sample acquisition report on **TN10 for 0.20 TKAS plus 0.003 TKAS in fees**. The merchant delivered the report over HTTP 200. It identified Search as the qualifying campaign, with 48 acquisitions at €12 each. The MCP rehearsal uses the same Rust signer with a disposable wallet and simulated chain. [Verified payment](https://api-tn10.kaspa.org/transactions/901edb1ae4c521b00d9dbc62c8421ea6d66e06a61516feede192e6feb12c642d)
 
-That run uses a simulated chain. A live TN10 settlement receipt is pending. Platform signup and the consolidated spending dashboard are the product experience described above. The current entry points are the CLI, the local approval page and MCP. [Set up the wallet and run a purchase](GETTING_STARTED.md)
+The Argent covenant passed an independent TN10 exercise. A node rejected a correctly signed spend one sompi above the fee limit, then accepted the permitted spend and the owner's recovery. The x402 purchase uses the application-enforced child budget. [Covenant evidence and reproduction](GETTING_STARTED.md#verify-the-research-covenant)
+
+Platform signup and the consolidated spending dashboard are the product experience described above. The current entry points are the CLI, the local approval page and MCP. [Set up the wallet and run a purchase](GETTING_STARTED.md)

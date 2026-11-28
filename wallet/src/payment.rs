@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 pub struct Intent {
     pub pay_to: String,
     pub amount: String,
+    pub fee: String,
     pub coin_amount: String,
     pub previous_tx: String,
     pub previous_index: u32,
@@ -22,7 +23,7 @@ pub struct Intent {
     pub payment_identifier: String,
     pub expires_at: String,
 }
-pub const FEE: u64 = 100_000;
+pub const FEE: u64 = 300_000;
 pub fn script(address: &str) -> Result<(Address, String)> {
     let address = Address::try_from(address)?;
     ensure!(
@@ -38,6 +39,10 @@ pub fn script(address: &str) -> Result<(Address, String)> {
 pub fn sign_payment(intent: Intent, payer: &Address, key: &Keypair) -> Result<Value> {
     let (merchant, merchant_script) = script(&intent.pay_to)?;
     let (_, payer_script) = script(&payer.to_string())?;
+    ensure!(
+        intent.fee.parse::<u64>()? == FEE,
+        "rebuild wallet: fee differs from quote"
+    );
     let value = intent.amount.parse::<u64>()?;
     let input_value = intent.coin_amount.parse::<u64>()?;
     let change = input_value
