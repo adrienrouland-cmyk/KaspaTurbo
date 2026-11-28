@@ -1,22 +1,22 @@
-# Contrats MCP proposés
+# Proposed MCP contracts
 
-Interface à implémenter. Le wallet déduit le client et son mandat de la session authentifiée. Une approbation donnée dans la vue humaine lie cette session au budget, à TN10 et aux marchands autorisés.
+The wallet derives the client and mandate from the authenticated session. Approval in the owner's view binds that session to a budget, TN10 and the permitted merchants.
 
-| Outil | Entrée | Sortie utile |
+| Tool | Input | Output |
 |---|---|---|
-| `wallet_status` | Aucune | Réseau, plafond, disponible, réservé, consommé, état du mandat |
-| `quote` | Ressource autorisée et paramètres de la requête | Identifiant du devis, ressource, réseau, destinataire, prix, borne de frais et échéance |
-| `purchase` | Identifiant du devis et identifiant stable de l’achat | État du règlement, état de livraison, reçu et référence du résultat |
-| `purchase_status` | Identifiant de l’achat | Dernier état rapproché et résultat disponible dans ce mandat |
+| `wallet_status` | None | Network, cap, available, reserved, spent and mandate status |
+| `quote` | Allowed resource and request parameters | Quote ID, resource, network, recipient, price, fee ceiling and expiry |
+| `purchase` | Quote ID and stable purchase ID | Settlement status, delivery status, receipt and result reference |
+| `purchase_status` | Purchase ID | Latest reconciled status and result available to this mandate |
 
-Exemple fictif de `purchase` après un devis :
+Example purchase request after receiving a quote:
 
 ```json
-{"quoteId":"q-demo-1","purchaseId":"mission-1-resume-1"}
+{"quoteId":"q-demo-1","purchaseId":"mission-1-summary-1"}
 ```
 
-Pour 200 000 000 sompis de prix vendeur et 100 000 de frais, le débit est de 200 100 000 sompis. Chaque champ monétaire JSON est une chaîne. Le portefeuille vérifie à la signature le prix, la borne de frais et le destinataire effectifs.
+A merchant price of 200,000,000 sompis plus a fee of 100,000 sompis gives a debit of 200,100,000 sompis. Encode each monetary JSON field as a string. At signing time the wallet verifies the actual price, fee ceiling and recipient.
 
-**Reprises.** Même session, même identifiant et même demande renvoient la tentative existante. Le même identifiant avec une demande différente produit un conflit. Un dépassement, un devis expiré ou un destinataire hors mandat produisent un refus avant signature. Une diffusion d’issue inconnue conserve la réservation. Après acceptation, une livraison interrompue donne « payé, livraison en attente ». Le suivi retrouve le résultat sans nouvel achat.
+**Retries.** Repeating a request in the same session with the same ID returns the existing attempt. Reusing that ID with a different request yields a conflict. Reject an expired quote, an over-budget payment or an unauthorized recipient before signing. An unknown broadcast outcome keeps the reservation open. If delivery is interrupted after settlement, report “paid, awaiting delivery.” Resume the same purchase to retrieve the result.
 
-**Extension de délégation.** Une session enfant reçoit une enveloppe et des droits dérivés lors de sa création. Le parent ne peut déléguer que son disponible. Les droits du parent se valident côté wallet à chaque nouvelle délégation.
+**Delegation.** A child session receives a budget and derived permissions at creation. The parent can delegate only its available balance. The wallet validates the parent’s rights for each delegation.

@@ -1,16 +1,16 @@
-# Plan du hackathon
+# Hackathon implementation plan
 
-Les cases décrivent du travail à réaliser. À chaque étape, inscrire dans DEMARRAGE.md la commande de reproduction et le résultat.
+Record the reproduction command and result for each milestone in [Getting started](GETTING_STARTED.md).
 
-| Priorité | Livrable | Test d’acceptation |
+| Priority | Deliverable | Acceptance test |
 |---|---|---|
-| [x] P0 | Création et réouverture du wallet TN10 sans stdin | Même adresse dans deux processus distincts. [Preuve et commandes](DEMARRAGE.md#wallet-rust-tn10-sans-saisie-interactive) |
-| [ ] P0 | Achat TN10 en ligne de commande auprès d’un service x402 exact | Un devis du bon réseau, un TXID accepté, une sortie au bon destinataire et le contenu livré pour la même commande |
-| [ ] P0 | Wallet local et mandat humain à budget borné | Un achat frais inclus passe sous le plafond. Le même devis est refusé avec un budget inférieur. Le refus précède la signature |
-| [ ] P0 | Journal transactionnel et reprise | Deux achats concurrents ne dépassent pas le budget. Après interruption et redémarrage, le même identifiant retrouve le TXID et la livraison sans deuxième débit |
-| [ ] P0 | Premier client MCP, écran d’approbation et reçu | Depuis un vrai chat, associer le client, autoriser la mission, obtenir le résultat puis arrêter les nouveaux engagements |
-| [ ] P0 | Démo rejouable | Réutiliser le rapport, rejouer un refus et distinguer à l’écran dépenses, frais, solde disponible et simulation |
-| [ ] P1 | Un sous-mandat | Sur 10 alloués à la racine, déléguer 3, consommer 1,20 frais inclus, refuser une dépense enfant de 2, puis récupérer 1,80 |
-| [ ] P1 | Covenant ou deuxième client selon le premier essai | Prouver la restriction sur le réseau ou reproduire la même mission dans le second assistant |
+| [x] P0 | Create and reopen a TN10 wallet without stdin | Separate processes return the same address. [Evidence and commands](GETTING_STARTED.md#rust-tn10-wallet-without-interactive-input) |
+| [ ] P0 | Command-line TN10 purchase from an x402 exact service | Obtain a quote on the correct network, an accepted transaction ID, an output to the correct recipient and delivered content for the same purchase. |
+| [ ] P0 | Local wallet and owner-approved spending mandate | A purchase including fees fits the cap. The same quote with a lower cap is refused before signing. |
+| [ ] P0 | Transaction journal and recovery | Two concurrent purchases stay within budget. After interruption and restart, the same purchase ID recovers the transaction ID and delivery without a second debit. |
+| [ ] P0 | First MCP client, approval screen and receipt | Pair a client from a real chat, authorize a mission, receive the result and stop new purchases. |
+| [ ] P0 | Repeatable demo | Reuse the report, replay a refusal and distinguish spend, fees, available balance and simulated evidence on screen. |
+| [ ] P1 | One child mandate | Delegate 3 out of 10, spend 1.20 including fees, refuse a further child purchase of 2 and reclaim 1.80. |
+| [ ] P1 | Covenant or second client, depending on the first test | Prove the restriction on the network or reproduce the same mission in a second assistant. |
 
-Pour commencer à deux, une personne valide l’achat TN10 pendant que l’autre prépare les tests métier sur devis fictifs. Se rejoindre sur le format du reçu avant de développer les écrans.
+For a two-person start, one developer verifies the TN10 purchase while the other prepares business-rule tests with sample quotes. Agree on a receipt format before building the screens.

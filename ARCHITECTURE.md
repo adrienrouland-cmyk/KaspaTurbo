@@ -1,24 +1,24 @@
-# Architecture proposée
+# Target architecture
 
-Architecture cible du MVP : front React et adaptateur MCP/x402 en TypeScript, service wallet et signataire en Rust, journal SQLite. Argent compile le covenant expérimental en SilverScript. Le premier essai de paiement doit valider la liaison entre le client x402 et le signataire Rust. [Schéma d’ensemble](README.md#architecture-cible) · [SDK Kaspa x402](https://kaspa-x402.org/)
+The target stack uses React for the dashboard, TypeScript for MCP and x402, Rust for the local wallet and signer, and SQLite for the journal. The first payment test must verify that the x402 client can obtain a proof from the Rust signer. The experimental covenant uses Argent compiled to SilverScript. [Architecture diagram](README.md#how-a-payment-works) · [Kaspa x402 SDK](https://kaspa-x402.org/)
 
-| Composant | Responsabilité |
+| Component | Responsibility |
 |---|---|
-| Agent dans le chat | Choisir si une information vaut un achat et exploiter le contenu livré |
-| Interface humaine du wallet | Associer le client, approuver ou révoquer un mandat, consulter son bilan |
-| Serveur MCP | Résoudre la session authentifiée vers ses droits et exposer les outils du mandat |
-| Wallet et signataire local | Contrôler le devis et les sorties, réserver fonds et frais, signer, diffuser, rapprocher |
-| Journal SQLite | Conserver mandat, devis, tentative, TXID, livraison et résultat réutilisable |
-| Marchand | Annoncer un prix et une destination via x402, servir le résultat après paiement |
+| Agent in chat | Decide whether information is worth buying and use the delivered content. |
+| Owner dashboard | Pair a client, approve or revoke a mandate, and inspect its spending report. |
+| MCP server | Resolve each authenticated session to its permissions and expose the mandate's tools. |
+| Local wallet and signer | Validate the quote and outputs, reserve funds and fees, sign, broadcast and reconcile. |
+| SQLite journal | Record the mandate, quote, attempt, transaction ID, delivery state and reusable result. |
+| Merchant | Advertise a price and recipient via x402 and deliver the result after payment. |
 
-## Budget et transactions
+## Budgets and transactions
 
-Un KAS vaut 100 000 000 sompis. Calculer en entiers et sérialiser les montants en chaînes décimales. Réserver prix et frais autorisés dans une transaction atomique avant signature. Contrôler le débit final lors de la construction de la transaction. Le change revient au wallet et reste distinct du coût marchand. Coordonner les UTXO réservés entre missions utilisant les mêmes fonds.
+One KAS equals 100,000,000 sompis. Use integers internally and serialize monetary values as decimal strings. Atomically reserve the price and allowed fees before signing. Check the final debit when constructing the transaction. Change returns to the wallet. Coordinate UTXO reservations across missions that draw on the same funds.
 
-Invariant par mission racine : budget initial = disponibles parent et enfants + achats réservés + règlements et frais consommés + montants restitués hors de la mission. Une délégation déplace du disponible. Une clôture ne libère que le disponible rapproché.
+For each root mission, the initial budget equals the sum of available parent and child funds, pending purchase reservations, settled merchant charges and fees, and funds returned outside the mission. Delegation moves available funds between agents. Closing a mission releases only reconciled funds.
 
-Conserver l’identifiant de commande et les données de reprise avant la diffusion. Si la réponse réseau se perd, reprendre la même tentative et rapprocher le TXID. Distinguer règlement accepté et réponse marchande reçue. Le reçu contient le réseau, le TXID, la sortie, le prix, les frais et le statut du livrable.
+Save the purchase ID and recovery data before broadcasting. If the response is lost, resume the same attempt and reconcile its transaction ID. Track settlement acceptance and merchant delivery separately. Each receipt includes the network, transaction ID, output, price, fee and delivery status.
 
-## Niveau des garanties
+## Guarantees to verify
 
-Le MVP vise une politique appliquée par le wallet local. Pour annoncer une garantie sur chaîne, démontrer un transfert autorisé et le rejet d’une dépense interdite par le script, y compris la continuité des restrictions sur la monnaie rendue. Tester sa compatibilité avec le paiement x402 retenu. [État d’un covenant Kaspa](https://docs.kaspa.org/programmability/covenant-state)
+The MVP targets enforcement by the local wallet. Before claiming on-chain enforcement, demonstrate an allowed transfer and a script-rejected transfer. Check that the restriction carries over to change and works with the chosen x402 purchase. [Kaspa covenant state](https://docs.kaspa.org/programmability/covenant-state)

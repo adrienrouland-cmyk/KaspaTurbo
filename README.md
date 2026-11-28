@@ -1,56 +1,59 @@
 # KaspaTurbo
 
-Un wallet KAS pour les agents de code. Une personne autorise un budget pour une mission. Son assistant peut acheter une ressource x402 dans ces limites, puis rendre le résultat avec le prix, les frais réseau et la preuve du règlement.
+Give your Codex agent a mission and a KAS budget. KaspaTurbo is a wallet for agents that need to buy something to finish a task. You choose the services they can use. A lead agent can delegate part of its budget to a researcher, and you can trace a charge from the researcher's API call back to the result it delivered.
 
-**Disponible aujourd’hui.** La CLI Rust crée un wallet chiffré sur Kaspa Testnet-10 (TN10) et le rouvre pour afficher son adresse de réception. Les commandes `create` et `address` fonctionnent sans saisie interactive. Le prochain jalon est un achat x402 de bout en bout sur TN10. Le serveur MCP et l’interface figurent dans le parcours cible ci-dessous. [Compiler et tester le wallet](DEMARRAGE.md#wallet-rust-tn10-sans-saisie-interactive)
+**Working today.** The Rust CLI creates and reopens an encrypted TN10 wallet without interactive input. Run the round-trip test to verify that two processes return the same receiving address. [Build and test the wallet](GETTING_STARTED.md#rust-tn10-wallet-without-interactive-input)
 
-## Parcours utilisateur
+## From signup to the spending dashboard
 
-> « Cherche la dernière annonce officielle de ce concurrent. Dis-moi quelle phrase de notre campagne devrait changer. Tu as 10 KAS au total, dont 3 au maximum pour la recherche. »
+The following walkthrough describes the intended product. The hackathon’s first end-to-end milestone is a single paid API call on Kaspa Testnet-10 (TN10).
 
-![Parcours d’une mission : connecter le wallet, autoriser le budget, examiner le devis et suivre le résultat.](docs/diagrams/parcours.svg)
+> “Find our competitor’s latest announcement and tell me which line of our campaign should change. You have 10 test KAS for the mission, including up to 3 for research.”
 
-**Une connexion par client, une autorisation par mission.** Pour démarrer dans le chat, l’utilisateur enregistre une fois l’adaptateur MCP local. L’assistant peut alors demander une création même si aucun wallet n’existe. Il reçoit un lien vers la fiche privée préremplie, puis l’adresse publique lorsque l’humain a confirmé. La session propriétaire protège le mot de passe et la sauvegarde. Depuis le front, l’utilisateur peut associer son assistant après la création.
+![Planned journey from creating a KaspaTurbo account and pairing Codex to approving a mission, buying research, receiving the brief and reviewing the spend.](docs/diagrams/user-journey.svg)
 
-**Budget du chercheur.** Allouer 3 sur 10 réserve cette part au chercheur et laisse 7 au parent, avant frais éventuels. Un achat consomme le prix et les frais réels. L’enfant garde des droits limités à sa mission ; à sa clôture, le reliquat rapproché redevient disponible au parent. L’écran distingue les fonds alloués des fonds effectivement dépensés.
+1. **Create your account.** Sign up on KaspaTurbo and open your dashboard. From the wallet setup screen, create a local TN10 wallet, protect it with a password and save the recovery phrase privately.
+2. **Fund the wallet and connect Codex.** Copy the receiving address, send test KAS and check the balance on the dashboard. Register the local Model Context Protocol (MCP) adapter in Codex and approve the pairing. Pairing lets Codex propose missions. Each mission still needs a spending authorization.
+3. **Give Codex the task.** Type the brief in chat. Open the proposed mission in KaspaTurbo, review the network, the allowed service and recipient, and approve a cap of 10 test KAS including fees.
+4. **Delegate the research.** Codex can assign the lookup to a subagent with 3 of the 10 test KAS. The parent then has 7 available. Both agents can use existing sources for free. The allocation itself costs nothing.
+5. **Buy the missing information.** If the researcher needs a paid source, it requests an x402 quote. The wallet checks the merchant, resource, network, price and fees. Within the mandate, it reserves the funds and signs. An over-budget quote is declined before signing, and the agent can use another source or request a higher cap.
+6. **Finish the mission.** The researcher returns the source. Codex delivers the revised campaign line in chat and cites the evidence. When the mission closes, settled receipts stay attached to it. Unused funds become available once outstanding payments have been reconciled.
+7. **Review what the AI spent.** Open the completed mission in the dashboard. Select an agent to see its purchases, merchant charges, network fees, transaction IDs and delivery status. The mission total shows how much of the approved budget was actually used.
 
-## Architecture cible
+**Example dashboard at close** · Illustrative amounts in test KAS, assuming one delivered purchase and no pending payments.
 
-![Architecture cible : le wallet Rust contrôle et signe les dépenses. Le client x402 échange avec le marchand.](docs/diagrams/architecture.svg)
+| Agent | Merchant charges | Network fees | Total spent |
+|---|---:|---:|---:|
+| Codex, lead | 0.00 | 0.00 | 0.00 |
+| Research subagent | 1.19 | 0.01 | 1.20 |
+| **Mission total** | **1.19** | **0.01** | **1.20** |
 
-**Au moment de payer.** Le client x402 lit le devis et le soumet au service Rust avec l’identité de session et un identifiant d’achat stable. Rust vérifie le mandat, la route, le réseau, le bénéficiaire et le débit final. Il réserve le budget et les UTXO avant de signer. Le client x402 présente la preuve au marchand selon le profil `exact`. Rust rapproche la transaction avec le nœud ; le client x402 signale séparément la réception du résultat. Si le réseau coupe, la réservation reste liée à la tentative jusqu’au rapprochement. [SDK x402 exact](https://kaspa-x402.org/docs/integration/)
+Of the **10.00** approved, **8.80** goes back to the available balance. That includes the researcher's unused **1.80**. Opening its receipt shows which API call produced the source cited in the brief.
 
-### Stack et responsabilités
+## How a payment works
 
-| Brique | Choix proposé | Responsabilité |
-|---|---|---|
-| Interface propriétaire | TypeScript, React, Vite | Créer ou associer un wallet, recevoir des fonds, autoriser ou arrêter une mission et suivre chaque agent. |
-| Intégration agent | TypeScript, Node.js, SDK MCP, transport stdio | Exposer les demandes de création, le statut, les devis et les achats à Codex ou Claude. Transmettre l’identité authentifiée du mandat. |
-| Achat HTTP | TypeScript, client Kaspa x402 | Lire le challenge 402, obtenir la preuve du signataire Rust, rejouer la requête et livrer les sources au chat. |
-| Backend local | Rust, Wallet API de Rusty Kaspa v2.1.0, RPC Kaspa | Créer et rouvrir le wallet via la bibliothèque, estimer les frais, réserver, signer et vérifier l’acceptation. Un seul service fait autorité sur le budget. |
-| Persistance | SQLite et stockage chiffré du SDK | SQLite conserve les états de mission et les reçus. Le stockage wallet protège les clés. |
-| Covenant à éprouver sur TN10 | Argent compilé en SilverScript, transactions construites en Rust | Tester qu’un enfant ne peut payer qu’une destination autorisée et que la restriction suit le reliquat. La vérification d’une route derrière un même destinataire reste applicative. |
+![Target architecture. The owner approves spending through the dashboard. Codex uses the MCP adapter to request a purchase. The local Rust wallet signs, the Kaspa node reports settlement, and the merchant returns the result.](docs/diagrams/architecture.svg)
 
-La frontière TypeScript/Rust proposée est une API locale authentifiée. Le SDK x402 devra être relié à un fournisseur de signature Rust qui conserve les clés. Cette intégration et la compatibilité du covenant avec le même achat restent à valider. [Wallet API Kaspa](https://docs.kaspa.org/integrate/wallet) · [Starter Argent](https://github.com/argent-lang/argent-template)
-
-### Réseaux de démonstration
-
-| Parcours | Preuve à montrer |
+| Component | Responsibility |
 |---|---|
-| **Veille marketing · mainnet** | Le routeur a proposé **0,50 KAS**, hors frais, pour une recherche Parallel. Il encaisse les KAS et annonce régler le service sur Base. Pour démontrer un achat, obtenir un TXID et les résultats livrés, puis montrer quelle phrase du brief change. Seul le devis a été vérifié. |
-| **Démo avec les jetons du hackathon · TN10** | Vérifier le refus du devis Parallel mainnet pour un mandat TN10. Pour aller jusqu’à la livraison sur TN10, acheter un résumé de retours bêta auprès de la route de test, puis afficher son propre TXID et sa réponse. |
+| Dashboard · React and TypeScript | Pair an assistant, approve or stop a mission, inspect balances and open receipts. |
+| MCP adapter · Node.js and TypeScript | Bind each tool call to an authenticated agent and its mandate. Codex can also initiate wallet setup and send the owner to the private setup screen. |
+| Local wallet · Rust and Rusty Kaspa Wallet API | Check the final transaction against the mandate, reserve the budget and UTXOs, sign locally and reconcile settlement with the Kaspa node. |
+| x402 client · Node.js and TypeScript | Read the merchant's HTTP 402 quote, request a signed proof from the wallet and retry the request with that proof to retrieve the result. |
+| Local storage · SQLite and encrypted wallet files | Persist mandates, reservations, attempts and receipts in SQLite. Keep signing keys in the encrypted wallet store. |
 
-[Route Parallel via Kaspa·402](https://kaspa-402-outbound.kaspadev.workers.dev/exact?target=parallel) · [Statut x402 de Parallel](https://parallelmpp.dev/api/x402/status) · [Service de résumé TN10](https://www.kaspa-402.org/get-started)
+Each purchase has a stable ID. If the connection drops after broadcast, the wallet can look up the same attempt. A receipt tracks settlement and delivery separately so the dashboard can show **paid, awaiting delivery**. [Architecture](ARCHITECTURE.md) · [Exact-payment integration](https://kaspa-x402.org/docs/integration/)
 
-## Travailler dans ce dépôt
+**Covenant experiment.** The first version enforces spending limits in the local wallet. The planned TN10 experiment tests whether a Kaspa covenant can restrict a child agent’s recipient and preserve that restriction on change. Two API routes sharing one recipient still need a resource check in the wallet. [Acceptance criteria](IMPLEMENTATION_PLAN.md) · [Argent starter](https://github.com/argent-lang/argent-template)
 
-| Question | Point d’entrée |
-|---|---|
-| Que doit faire le premier prototype ? | [Parcours produit et périmètre](PRODUIT.md) |
-| Quelles règles suivre pour contribuer ? | [AGENTS.md](AGENTS.md) |
-| Qui détient la clé et qui tient les comptes ? | [Architecture et invariants](ARCHITECTURE.md) |
-| Que peuvent appeler les assistants ? | [Contrats MCP proposés](API_CONTRACTS.md) |
-| Par quoi commencer et comment vérifier le résultat ? | [Plan de réalisation](IMPLEMENTATION_PLAN.md) et [démarrage TN10](DEMARRAGE.md) |
-| Comment présenter le résultat au jury ? | [Scénario de démo](DEMO.md) |
+## What you can verify
 
-KaspaTurbo opère côté acheteur. Un marchand x402 existant peut servir la démo. [KaspaConnector](https://github.com/adrienrouland-cmyk/KaspaConnector) est le dépôt compagnon pour exposer une API côté vendeur.
+- **Public network check.** Query a TN10 node from a fresh clone and compare the network name with the recorded observation. [Getting started](GETTING_STARTED.md)
+- **First payment milestone.** Buy one response from a TN10 merchant, record the accepted transaction and match it to the delivered content. Account signup, the full dashboard and subagent delegation are part of the target journey. [Demo runbook](DEMO.md)
+- **Mainnet reference.** The Parallel search router quoted 0.50 KAS before network fees and advertised downstream settlement on Base. The recorded observation covers the quote only. A TN10 mandate must reject that mainnet quote. [Parallel quote](https://kaspa-402-outbound.kaspadev.workers.dev/exact?target=parallel) · [Parallel status](https://parallelmpp.dev/api/x402/status) · [TN10 example service](https://www.kaspa-402.org/get-started)
+
+## Work on the project
+
+Start with the [product scope](PRODUCT.md) and the [implementation plan](IMPLEMENTATION_PLAN.md). The [MCP contracts](API_CONTRACTS.md) define what an agent can request. The [contributor instructions](AGENTS.md) cover development and verification.
+
+KaspaTurbo handles the buyer's side of a payment. Its companion project helps merchants expose a paid API. [KaspaConnector](https://github.com/adrienrouland-cmyk/KaspaConnector)
