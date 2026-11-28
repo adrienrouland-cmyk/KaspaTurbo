@@ -33,6 +33,26 @@ export class Ledger {
         allocation INTEGER NOT NULL, PRIMARY KEY(parent,name));
       CREATE TABLE IF NOT EXISTS conflicts(mission TEXT, id TEXT, winner TEXT NOT NULL,
         PRIMARY KEY(mission,id), FOREIGN KEY(mission,id) REFERENCES orders(mission,id));`);
+    // Added for the dashboard's pause control. Older journals gain the column on open.
+    const columns = this.db.prepare("PRAGMA table_info(missions)").all();
+    if (!columns.some((c) => c.name === "paused"))
+      this.db.exec(
+        "ALTER TABLE missions ADD COLUMN paused INTEGER NOT NULL DEFAULT 0",
+      );
+  }
+  /** Pausing blocks new reservations for the mission and its children; it is reversible, unlike closing. */
+  setPaused(id: string, paused: boolean) {
+    return this.atomic(() => {
+      this.mission(id);
+      this.db
+        .prepare("UPDATE missions SET paused=? WHERE id=?")
+        .run(paused ? 1 : 0, id);
+      return this.status(id);
+    });
+  }
+  paused(id: string) {
+    const m = this.mission(id);
+    return !!m.paused || (!!m.parent && !!this.mission(m.parent).paused);
   }
   atomic<T>(action: () => T) {
     if (this.db.isTransaction) return action();
@@ -128,6 +148,7 @@ export class Ledger {
       payTo: string;
       available: number;
       closed: number;
+      paused: number;
     };
   }
   status(id: string) {
@@ -154,6 +175,7 @@ export class Ledger {
       url: m.url,
       payTo: m.payTo,
       closed: !!m.closed,
+      paused: this.paused(id),
       available: String(m.available),
       childAvailable: String(children.available),
       totalSpent: String(combined.spent),
@@ -206,6 +228,7 @@ export class Ledger {
         fee = sompi(offer.fee);
       if (m.closed || m.available < amount + fee)
         throw Error("Budget insufficient or mission closed.");
+      if (this.paused(mission)) throw Error("Mission paused by the owner.");
       this.db
         .prepare("UPDATE missions SET available=available-? WHERE id=?")
         .run(amount + fee, mission);

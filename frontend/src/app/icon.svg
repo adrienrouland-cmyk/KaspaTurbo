@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <style>.b{fill:#0B0B0C}@media (prefers-color-scheme: dark){.b{fill:#F3F2EE}}</style>
+  <g transform="translate(9.88 -4) skewX(-10)">
+    <rect class="b" x="50" y="26" width="21" height="76" rx="3"/>
+    <rect class="b" x="36" y="38" width="50" height="19" rx="3"/>
+    <rect class="b" x="50" y="83" width="38" height="19" rx="3"/>
+    <rect x="55.5" y="42.5" width="10" height="10" rx="1" fill="#FF6A13"/>
+  </g>
+</svg>
