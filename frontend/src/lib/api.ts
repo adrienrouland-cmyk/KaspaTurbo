@@ -76,6 +76,7 @@ export const API_MODE: "live" | "demo" = BASE ? "live" : "demo";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
+    cache: "no-store",
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
@@ -139,7 +140,7 @@ export function resetDemo() {
 
 export async function getMasterWallet(): Promise<MasterWallet | null> {
   if (BASE) {
-    const res = await fetch(`${BASE}/wallets/master`);
+    const res = await fetch(`${BASE}/wallets/master`, { cache: "no-store" });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GET /wallets/master → ${res.status}`);
     return res.json();

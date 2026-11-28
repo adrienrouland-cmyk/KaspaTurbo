@@ -140,3 +140,9 @@ The explicit run authorizes one report costing 0.20 TKAS plus 0.003 TKAS in fees
 The launcher checks the two session IDs, the child tool call, the HTTP 200 receipt, the parent and child debits, and the accepted TN10 output. It prints the brief and both agents' tool traces. On the same machine, repeating the command uses the same private mission and purchase ID, including after an interrupted run. Later runs return the previously bought report. The local KaspaConnector serves fictional campaign data.
 
 On November 28, 2026, the parent launched the researcher, the child paid 20,000,000 sompis plus a 300,000-sompi fee, and the parent returned Search (48 acquisitions on €576). The parent spent zero directly and the child's remaining allocation was 279,700,000 sompis. [Accepted TN10 payment](https://api-tn10.kaspa.org/transactions/5f17260453a60f9eb4429bcbc3e49ac2171e6841124928703f553c82aa4783fb)
+
+### Film a purchase from the dashboard mandate
+
+On the filming Mac, keep the live UI, local dashboard API and marketing merchant running. The desktop entry point `demo-achat-live.mjs` calls `demo/dashboard-live.mjs` in this checkout. The runner pins the rehearsal's TN10 route, recipient, 0.20 TKAS price and 0.003 TKAS fee.
+
+Create a named root mandate for the approved report with a 10-TKAS cap. Alternatively, run `node demo/dashboard-live.mjs --prepare "Marketing Live"` to create it through the dashboard API. Preparation does not purchase anything. Run `--check "Marketing Live"` before filming. The owner can resume a paused mandate from the fleet. With the dashboard visible, run `--buy "Marketing Live"` to launch the Codex manager and its researcher. Reuse the same name for recovery. The wallet card refreshes while the dashboard is visible and links to the public TN10 address balance. The fleet shows each agent's direct spending and remaining allowance.

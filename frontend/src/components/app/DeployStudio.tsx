@@ -476,7 +476,7 @@ export function DeployStudio() {
             </thead>
             <tbody className="divide-y divide-noir/[0.06]">
               {roots.flatMap((a) => [a, ...childrenOf(a.id)]).map((a) => {
-                const live = a.budgetSompi !== undefined;
+                const live = a.availableSompi !== undefined;
                 const used = live ? kas(a.spentSompi) : a.spentEur;
                 const capOf = live ? kas(a.budgetSompi) : a.mandate.monthlyCapEur;
                 const pct = capOf > 0 ? Math.min(100, Math.round((used / capOf) * 100)) : 0;
@@ -523,13 +523,14 @@ export function DeployStudio() {
                     </td>
                     <td className="w-[28%] py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-noir/[0.08]">
+                        {(!live || a.budgetSompi !== undefined) && <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-noir/[0.08]">
                           <div className={`h-full rounded-full ${pct >= 90 ? "bg-turbo" : "bg-noir"}`} style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="w-[118px] text-right font-mono text-[11px] text-[#5b5f66]">
-                          {live ? `${fmtKas(used)} / ${fmtKas(capOf)} KAS` : `€${(used / 1000).toFixed(1)}K / €${(capOf / 1000).toFixed(1)}K`}
+                        </div>}
+                        <span className="ml-auto text-right font-mono text-[11px] text-[#5b5f66]">
+                          {live ? `${fmtKas(used)} TKAS spent` : `€${(used / 1000).toFixed(1)}K / €${(capOf / 1000).toFixed(1)}K`}
                         </span>
                       </div>
+                      {live && <p className="mt-1 text-right font-mono text-[11px] text-[#4a4d53]">{fmtKas(kas(a.availableSompi))} TKAS available</p>}
                     </td>
                     <td className="py-3.5 text-right">
                       {!sub && a.status !== "closed" && (

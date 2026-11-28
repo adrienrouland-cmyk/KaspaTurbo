@@ -83,11 +83,11 @@ export function WalletBar() {
       </button>
       <span className="ml-auto flex items-baseline gap-3">
         <span className="text-[20px] tabular tracking-[-0.02em]">
-          {wallet.balanceSompi === null ? "—" : wallet.balanceKas.toLocaleString("en-US", { maximumFractionDigits: 4 })}{" "}
+          {(wallet.network && error) || wallet.balanceSompi === null ? "—" : wallet.balanceKas.toLocaleString("en-US", { maximumFractionDigits: 4 })}{" "}
           <span className="text-[13px] text-acier">{wallet.network?.includes("testnet") ? "TKAS" : "KAS"}</span>
         </span>
         <span className="font-mono text-[11.5px] text-acier">
-          {wallet.network ? (wallet.balanceSompi === null ? "TN10 · balance unavailable" : "TN10") : `≈ €${((wallet.balanceKas * KAS_EUR) / 1000).toFixed(1)}K`}
+          {wallet.network ? <a href={`https://api-tn10.kaspa.org/addresses/${wallet.address}/balance`} rel="noreferrer" target="_blank" className="underline underline-offset-4">{error || wallet.balanceSompi === null ? "Balance unavailable · check TN10" : "Verify balance on TN10 ↗"}</a> : `≈ €${((wallet.balanceKas * KAS_EUR) / 1000).toFixed(1)}K`}
         </span>
       </span>
     </section>
