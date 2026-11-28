@@ -19,3 +19,24 @@ test("separate connections share reservations and replay IDs", t => {
   assert.equal(b.status(m).available,"3");
 });
 
+
+test("delegate 3 of 10, spend 1.20, reject 2, reclaim 1.80 exactly once", t => {
+  const folder=mkdtempSync(join(tmpdir(),"kaspa-child-")), db=new Ledger(folder);
+  t.after(()=>{db.db.close();rmSync(folder,{recursive:true});});
+  const root=db.approve("url","merchant","1000000000");
+  const child=db.delegate(root,"research","300000000");
+  assert.equal(db.delegate(root,"research","300000000"),child);
+  assert.equal(db.status(root).available,"700000000");
+  assert.throws(()=>db.delegate(child,"grandchild","1"));
+  assert.throws(()=>db.child(child,"research"));
+  const q={id:"q",url:"url",payTo:"merchant",amount:"119000000",fee:"1000000"};
+  db.reserve(child,"first",q,"utxo-1");
+  assert.throws(()=>db.reserve(child,"second",{...q,amount:"199000000"},"utxo-2"),/Budget/);
+  db.closeMission(child);
+  assert.equal(db.status(root).available,"700000000");
+  db.db.prepare("UPDATE orders SET paid=1 WHERE mission=?").run(child);
+  db.closeMission(child); db.closeMission(child);
+  assert.equal(db.status(root).available,"880000000");
+  assert.equal(db.status(child).available,"0");
+  assert.equal(db.status(child).spent,"120000000");
+});

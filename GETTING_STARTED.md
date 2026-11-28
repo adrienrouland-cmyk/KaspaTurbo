@@ -82,3 +82,9 @@ Build the Rust binary and run `npm ci` here. The owner and the stdio adapter run
 Install the team's [KaspaConnector merchant](https://github.com/adrienrouland-cmyk/KaspaConnector) in a separate checkout and run `npm ci` there. From KaspaTurbo run `node demo/check-marketing.ts /absolute/path/KaspaConnector`. For the same rehearsal in a chat use `codex mcp add turbo-demo -- node "/absolute/path/KaspaTurbo/demo/marketing.ts" "/absolute/path/KaspaConnector"`. The demo creates a disposable encrypted wallet and an example mandate. A local simulated chain supplies its UTXOs. Signing and merchant verification use the real wallet and x402 SDK. All tool outputs carry `mode: simulation`. Restarting this demo opens a fresh disposable session.
 
 In the MCP rehearsal on November 28, the companion merchant delivered 48 acquisitions on €576 of search spend (€12 per acquisition). The signed simulated purchase cost 0.20 TKAS plus 0.001 TKAS. Reopening the receipt preserved the single debit. The loopback approval test and the independent MCP SDK client test also passed.
+
+## Give a researcher a separate budget
+
+Ask Codex to delegate 300000000 sompis from a 1000000000-sompi root mandate to `research`. The parent has 700000000 left for its own purchases. For a separate assistant with child-only tools, start the same MCP server with `SESSION_FILE.children/research.session` as its only session file. Assign that configuration to the researcher. KaspaTurbo creates a spending mandate and its private session file. Starting a separate model process is the host's responsibility.
+
+The rehearsal delegates, purchases as the researcher and closes the child. The ledger test separately covers the 10 / 3 / 1.20 scenario, rejects the next 2 and returns 1.80 after reconciliation. These allocations use SQLite and share one TN10 signing wallet.

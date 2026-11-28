@@ -15,8 +15,10 @@ async function call(name:string,args:Record<string,string>={}) {
   return JSON.parse(text);
 }
 try {
-  const q=await call("quote");
-  const request={purchaseId:"launch",quoteId:q.id};
+  await call("delegate_budget",{child:"research",limitSompi:"300000000"});
+  assert.equal((await call("wallet_status")).available,"700000000");
+  const q=await call("quote",{child:"research"});
+  const request={child:"research",purchaseId:"launch",quoteId:q.id};
   let receipt=await call("purchase",request);
   if (receipt.status==="paid-awaiting-delivery") receipt=await call("purchase",request);
   assert.equal(receipt.mode,"simulation");
@@ -24,9 +26,13 @@ try {
   const campaigns=JSON.parse(receipt.delivery.body).campagnes;
   const eligible=campaigns.filter((c:{acquisitions:number})=>c.acquisitions>=40);
   assert.ok(eligible.length);
-  const same=await call("purchase_status",{purchaseId:"launch"});
+  const same=await call("purchase_status",{child:"research",purchaseId:"launch"});
   assert.equal(receipt.txid,same.txid);
+  const child=await call("wallet_status",{child:"research"});
+  assert.equal(child.available,"279900000");
+  await call("close_mission",{child:"research"});
+  assert.equal((await call("wallet_status")).available,"979900000");
   console.log(JSON.stringify({mode:receipt.mode,priceSompi:receipt.price,feeSompi:receipt.fee,
-    simulatedTxid:receipt.txid,eligibleCampaigns:eligible,budget:await call("wallet_status")},null,2));
+    simulatedTxid:receipt.txid,eligibleCampaigns:eligible,research:child,budget:await call("wallet_status")},null,2));
 } finally {await client.close();}
 

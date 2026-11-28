@@ -22,7 +22,10 @@ export class Ledger {
       CREATE TABLE IF NOT EXISTS orders(
         mission TEXT REFERENCES missions(id), id TEXT, quoteId TEXT NOT NULL, amount INTEGER NOT NULL,
         fee INTEGER NOT NULL, coin TEXT UNIQUE, proof TEXT, txid TEXT, result TEXT,
-        paid INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(mission,id));`);
+        paid INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(mission,id));
+      CREATE TABLE IF NOT EXISTS delegations(
+        parent TEXT REFERENCES missions(id), name TEXT, child TEXT UNIQUE REFERENCES missions(id),
+        allocation INTEGER NOT NULL, PRIMARY KEY(parent,name));`);
   }
   atomic<T>(action: () => T) {
     if (this.db.isTransaction) return action();
@@ -35,6 +38,43 @@ export class Ledger {
     this.db.prepare("INSERT INTO missions(id,url,payTo,available) VALUES(?,?,?,?)").run(id,url,payTo,sompi(limit));
     return id;
   }
+  delegate(parent: string, name: string, limit: string) {
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(name)) throw Error("Invalid child name.");
+    const allocation = sompi(limit);
+    return this.atomic(() => {
+      const m = this.mission(parent);
+      if (m.parent || m.closed) throw Error("Only an open root mission can delegate.");
+      const prior = this.db.prepare("SELECT child,allocation FROM delegations WHERE parent=? AND name=?").get(parent,name);
+      if (prior) {
+        if (prior.allocation !== allocation) throw Error("Child already has a different allocation.");
+        return String(prior.child);
+      }
+      if (allocation > m.available) throw Error("Insufficient parent budget.");
+      const child = this.approve(m.url,m.payTo,limit);
+      this.db.prepare("UPDATE missions SET parent=? WHERE id=?").run(parent,child);
+      this.db.prepare("UPDATE missions SET available=available-? WHERE id=?").run(allocation,parent);
+      this.db.prepare("INSERT INTO delegations VALUES(?,?,?,?)").run(parent,name,child,allocation);
+      return child;
+    });
+  }
+  child(parent: string, name: string) {
+    const row = this.db.prepare("SELECT child FROM delegations WHERE parent=? AND name=?").get(parent,name);
+    if (!row) throw Error("Unknown child of this mission.");
+    return String(row.child);
+  }
+  closeMission(id: string) {
+    return this.atomic(() => {
+      this.db.prepare("UPDATE missions SET closed=1 WHERE id=? OR parent=?").run(id,id);
+      const children=this.db.prepare("SELECT id,parent,available FROM missions WHERE parent IS NOT NULL AND (id=? OR parent=?)").all(id,id);
+      for (const child of children) {
+        const pending=this.db.prepare("SELECT 1 FROM orders WHERE mission=? AND paid=0").get(child.id);
+        if (pending) continue;
+        this.db.prepare("UPDATE missions SET available=available+? WHERE id=?").run(child.available,child.parent);
+        this.db.prepare("UPDATE missions SET available=0 WHERE id=?").run(child.id);
+      }
+      return this.status(id);
+    });
+  }
   mission(id: string) {
     const row = this.db.prepare("SELECT * FROM missions WHERE id=?").get(id);
     if (!row) throw Error("Unknown mission.");
@@ -44,7 +84,12 @@ export class Ledger {
     const m = this.mission(id);
     const totals = this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN paid=0 THEN amount+fee END),0) reserved,
       COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent FROM orders WHERE mission=?`).get(id)!;
+    const children = this.db.prepare("SELECT COALESCE(SUM(available),0) AS available FROM missions WHERE parent=?").get(id)!;
+    const combined = this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN paid=1 THEN amount+fee END),0) spent,
+      COALESCE(SUM(CASE WHEN paid=0 THEN amount+fee END),0) reserved FROM orders
+      WHERE mission=? OR mission IN (SELECT id FROM missions WHERE parent=?)`).get(id,id)!;
     return { url:m.url, payTo:m.payTo, closed:!!m.closed, available:String(m.available),
+      childAvailable:String(children.available),totalSpent:String(combined.spent),totalReserved:String(combined.reserved),
       reserved:String(totals.reserved), spent:String(totals.spent) };
   }
   order(mission:string, id:string) {

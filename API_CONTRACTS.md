@@ -12,3 +12,9 @@ The owner binds a private file to one mission through the local approval page. T
 Use the SHA-256 quote ID returned by the tool. A changed quote needs a new purchase ID. After a timeout, repeat the original purchase ID and quote ID. The journal keeps the original signed artifact until settlement can be reconciled.
 
 [Owner approval, CLI and MCP commands](GETTING_STARTED.md#connect-codex-and-approve-a-marketing-mission)
+
+## Delegated budgets
+
+`delegate_budget({child,limitSompi})` reserves funds atomically from the root. A repeated name and allocation returns the existing child. The child inherits the exact merchant and resource. Child sessions can spend and close themselves. Only root sessions can delegate. The parent can route an operation to its own child by adding `child` to a quote, purchase or status call. The wallet can enforce the child's limits even when the parent dispatches the task.
+
+`close_mission({child})` stops new charges for that child. Omitting the child stops the current session and its descendants. When outstanding settlements clear, the reconciled unused allocation returns to the parent. `spent` and `reserved` describe the selected agent. `totalSpent` and `totalReserved` include children.

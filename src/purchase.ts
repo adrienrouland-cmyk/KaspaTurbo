@@ -115,8 +115,11 @@ export async function purchase(mission:string,id:string,quoteId:string,chain=tn1
         String(output?.amount) !== String(order.amount)) throw Error("Settlement pending. Retry the same purchase "+id+".");
     const result = {network:NETWORK,id,txid:order.txid,output:0,price:String(order.amount),fee:String(order.fee),
       httpStatus,status:delivery ? "delivered":"paid-awaiting-delivery",delivery};
-    ledger.db.prepare("UPDATE orders SET paid=1,result=COALESCE(result,?) WHERE mission=? AND id=?")
-      .run(delivery ? JSON.stringify(result):null,mission,id);
+    ledger.atomic(() => {
+      ledger.db.prepare("UPDATE orders SET paid=1,result=COALESCE(result,?) WHERE mission=? AND id=?")
+        .run(delivery ? JSON.stringify(result):null,mission,id);
+      if (ledger.mission(mission).closed) ledger.closeMission(mission);
+    });
     return result;
   } finally { ledger.db.close(); }
 }
