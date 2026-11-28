@@ -125,3 +125,18 @@ NEXT_PUBLIC_TURBO_API=http://127.0.0.1:8787 npm run dev -- --port 3100
 Open `http://localhost:3100/app`. The dashboard creates the master wallet, then **Launch & deploy** approves a mission from an x402 URL and a KAS budget, delegates sub-agent budgets and pauses agents. Each deployed agent gets a private session file; register it with `src/mcp.ts` to let an MCP client spend under that mandate. The Dashboard charts, the Visualizer and the bill tiles still show demo data.
 
 **Recorded on November 28, 2026, on macOS arm64 with Node 26.8.1.** `node --test tests/api.test.ts` passed five tests with a fake wallet and quote: wallet 404 then creation, a deploy that binds a 0600 session file, a 3-of-10 delegation and a refused over-allocation, refusal of a budget below price plus fee and of an SDK-incompatible quote, pause blocking a reservation until resume, and rejection of a foreign origin. In the browser, the dashboard on port 3200 read `GET /wallets/master` (404) and `GET /agents` (200) through the CORS preflight. `POST /wallets/master` returned 503 because this machine could not build the Rust wallet: Rust 1.90 was installed and the update to 1.91 failed for lack of disk space. A live mission deploy against a merchant was not exercised.
+
+## Run a real Codex researcher on TN10
+
+On the funded demo machine, install the companion merchant and build the wallet as above. Put the authenticated Codex CLI on PATH (`codex login status`). This run uses two Codex model sessions and requires network access to Codex and TN10. From the KaspaTurbo checkout:
+
+```sh
+node demo/codex-tn10.ts ../KaspaConnector --run \
+  "Give a researcher 3 TKAS. Have them buy the acquisition report and tell me which campaign to keep among those with at least 40 acquisitions. Include the receipt."
+```
+
+The explicit run authorizes one report costing 0.20 TKAS plus 0.003 TKAS in fees. The manager receives a single MCP tool, `launch_researcher`. Calling it allocates 3 TKAS from a 10-TKAS mission and launches a separate Codex CLI process. Its MCP server binds only the child's session. The researcher reads the quote and invokes `purchase_report` itself. The two sessions use distinct wallet tools. Shell access is disabled in the demo's Codex configuration. The Rust signer and funding address are shared, and SQLite enforces the child allocation.
+
+The launcher checks the two session IDs, the child tool call, the HTTP 200 receipt, the parent and child debits, and the accepted TN10 output. It prints the brief and both agents' tool traces. On the same machine, repeating the command uses the same private mission and purchase ID, including after an interrupted run. Later runs return the previously bought report. The local KaspaConnector serves fictional campaign data.
+
+On November 28, 2026, the parent launched the researcher, the child paid 20,000,000 sompis plus a 300,000-sompi fee, and the parent returned Search (48 acquisitions on €576). The parent spent zero directly and the child's remaining allocation was 279,700,000 sompis. [Accepted TN10 payment](https://api-tn10.kaspa.org/transactions/5f17260453a60f9eb4429bcbc3e49ac2171e6841124928703f553c82aa4783fb)
