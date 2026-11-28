@@ -1,49 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="688" viewBox="0 0 540 688" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-<title id="title">From signup to your first receipt</title>
-<desc id="desc">Create an account, fund the wallet, connect an agent, describe the mission, approve spending, read the result in chat, and open the purchase in the dashboard. The example receipt shows the price, fee and unused mission budget.</desc>
-<rect x="1" y="1" width="538" height="686" rx="13" fill="#fcfefd" stroke="#d3dfdb"/>
-<text x="24" y="36" fill="#193239" font-size="24" font-weight="700">From signup to your first receipt</text>
-<path d="M24 53 L516 53" fill="none" stroke="#c7d8d3" stroke-width="1.5"/>
-<path d="M36 79 L36 366" fill="none" stroke="#c7d8d3" stroke-width="1.5"/>
-<circle cx="36" cy="83" r="12.5" fill="#0c6559"/>
-<text x="36" y="88" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
-<text x="61" y="86" fill="#193239" font-size="20" font-weight="700">Create your account</text>
-<text x="61" y="107" fill="#415d60" font-size="16">Sign up and open your KaspaTurbo dashboard.</text>
-<circle cx="36" cy="138" r="12.5" fill="#0c6559"/>
-<text x="36" y="143" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
-<text x="61" y="141" fill="#193239" font-size="20" font-weight="700">Fund your wallet</text>
-<text x="61" y="162" fill="#415d60" font-size="16">Back it up, deposit KAS and check your balance.</text>
-<circle cx="36" cy="193" r="12.5" fill="#0c6559"/>
-<text x="36" y="198" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
-<text x="61" y="196" fill="#193239" font-size="20" font-weight="700">Pair your agent</text>
-<text x="61" y="217" fill="#415d60" font-size="16">Connect your assistant to KaspaTurbo via MCP.</text>
-<circle cx="36" cy="248" r="12.5" fill="#0c6559"/>
-<text x="36" y="253" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">4</text>
-<text x="61" y="251" fill="#193239" font-size="20" font-weight="700">Start a mission in chat</text>
-<text x="61" y="272" fill="#415d60" font-size="16">Ask the agent to research a competitor’s launch.</text>
-<circle cx="36" cy="303" r="12.5" fill="#0c6559"/>
-<text x="36" y="308" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">5</text>
-<text x="61" y="306" fill="#193239" font-size="20" font-weight="700">Approve the budget</text>
-<text x="61" y="327" fill="#415d60" font-size="16">Allow the merchant and set a 10 KAS cap.</text>
-<circle cx="36" cy="358" r="12.5" fill="#0c6559"/>
-<text x="36" y="363" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">6</text>
-<text x="61" y="361" fill="#193239" font-size="20" font-weight="700">Read the finished brief</text>
-<text x="61" y="382" fill="#415d60" font-size="16">Open the agent’s reply and follow its source.</text>
-<rect x="15" y="409" width="510" height="264" rx="10" fill="#eff6f3" stroke="#c6dcd4"/>
-<circle cx="36" cy="435" r="12.5" fill="#0c6559"/>
-<text x="36" y="440" text-anchor="middle" fill="white" font-size="14" font-weight="700">7</text>
-<text x="61" y="442" fill="#193239" font-size="20" font-weight="700">Open the receipt in your dashboard</text>
-<text x="32" y="472" fill="#3d5f57" font-size="16">Dashboard  ›  Completed mission  ›  Research purchase</text>
-<path d="M32 484 L508 484" fill="none" stroke="#c7d8d3" stroke-width="1.5"/>
-<text x="32" y="513" fill="#193239" font-size="18" font-weight="700">Research agent · Source report</text>
-<text x="508" y="513" fill="#07644e" font-size="16" font-weight="700" text-anchor="end">Delivered</text>
-<text x="32" y="543" fill="#193239" font-size="16">Merchant charge</text>
-<text x="508" y="543" fill="#193239" font-size="17" text-anchor="end">1.19 KAS</text>
-<text x="32" y="569" fill="#193239" font-size="16">Network fee</text>
-<text x="508" y="569" fill="#193239" font-size="17" text-anchor="end">0.01 KAS</text>
-<path d="M32 585 L508 585" fill="none" stroke="#c7d8d3" stroke-width="1.5"/>
-<text x="32" y="613" fill="#193239" font-size="17" font-weight="700">Mission spend</text>
-<text x="508" y="613" fill="#193239" font-size="20" font-weight="700" text-anchor="end">1.20 KAS</text>
-<text x="32" y="644" fill="#193239" font-size="17">Unused budget</text>
-<text x="508" y="644" fill="#193239" font-size="17" text-anchor="end">8.80 KAS</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="630" viewBox="0 0 496 630" role="img" aria-labelledby="title desc">
+  <title id="title">An example mission, from signup to the purchase receipt</title>
+  <desc id="desc">In the dashboard, create an account, fund a wallet with 10 KAS and pair an agent. In chat, authorize up to 3 KAS for research and receive a sourced recommendation. Back in the dashboard, the research receipt shows a 1.19 KAS report, a 0.01 KAS network fee and 8.80 KAS left.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #222522; }
+    .heading { font-family: Georgia, 'Times New Roman', serif; font-size: 27px; }
+    .surface { font-size: 15px; fill: #49534d; }
+    .body { font-size: 18px; }
+    .small { font-size: 16px; }
+    .strong { font-weight: 700; }
+    .amount { font-size: 19px; font-weight: 700; }
+    .rule { stroke: #c1c8be; }
+    .arrow { fill: none; stroke: #657065; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="496" height="630" rx="10" fill="#f5f4ef"/>
+  <!-- The owner sets up the account on the platform. -->
+  <g transform="translate(18 16)">
+    <rect width="460" height="125" rx="5" fill="white" stroke="#c1c8be"/>
+    <text x="16" y="24" class="surface">KaspaTurbo / Dashboard</text>
+    <text x="16" y="58" class="heading">Create your account</text>
+    <path class="rule" d="M16 72h428 M226 82v30"/>
+    <text x="16" y="102" class="small">Wallet funded</text>
+    <text x="201" y="102" class="small strong" text-anchor="end">10 KAS</text>
+    <text x="244" y="102" class="small">AI agent</text>
+    <text x="444" y="102" class="small strong" text-anchor="end">Paired</text>
+  </g>
+  <path class="arrow" d="M248 146v18m-5-5 5 5 5-5"/>
+  <!-- The brief, authorization and deliverable share one conversation. -->
+  <g transform="translate(18 170)">
+    <rect width="460" height="186" rx="5" fill="white" stroke="#c1c8be"/>
+    <text x="16" y="24" class="surface">Agent chat</text>
+    <text x="16" y="58" class="heading">Give the agent a brief</text>
+    <rect x="85" y="70" width="359" height="56" rx="9" fill="#e7efea"/>
+    <text x="100" y="93" class="body">Review the competitor’s launch.</text>
+    <text x="100" y="115" class="body">You can spend 3 KAS on research.</text>
+    <path d="M18 139v33" stroke="#38705b" stroke-width="3"/>
+    <text x="30" y="151" class="body">Lead with our offline mode.</text>
+    <text x="30" y="173" class="small">Source: competitor launch report</text>
+  </g>
+  <path class="arrow" d="M248 361v18m-5-5 5 5 5-5"/>
+  <!-- The owner returns to the dashboard and opens the actual purchase row. -->
+  <g transform="translate(18 385)">
+    <rect width="460" height="229" rx="5" fill="white" stroke="#c1c8be"/>
+    <text x="16" y="25" class="surface">Dashboard / Completed mission / Purchase</text>
+    <text x="16" y="59" class="heading">Research agent’s receipt</text>
+    <path class="rule" d="M16 74h428"/>
+    <text x="16" y="101" class="body">Competitor launch report</text>
+    <text x="444" y="101" class="body" text-anchor="end">1.19 KAS</text>
+    <text x="16" y="129" class="body">Network fee</text>
+    <text x="444" y="129" class="body" text-anchor="end">0.01 KAS</text>
+    <path class="rule" d="M16 144h428"/>
+    <text x="16" y="171" class="amount">Total paid</text>
+    <text x="444" y="171" class="amount" text-anchor="end">1.20 KAS</text>
+    <rect x="1" y="186" width="458" height="41" fill="#e7efea"/>
+    <text x="16" y="212" class="small">Mission budget remaining</text>
+    <text x="444" y="212" class="small strong" text-anchor="end">8.80 KAS</text>
+  </g>
 </svg>
